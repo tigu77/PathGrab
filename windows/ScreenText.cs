@@ -34,6 +34,12 @@ internal static class ScreenText
 
     internal static async Task<string?> Recognize(Bitmap image, Point point, bool leftEdge)
     {
+        var result = await Read(image);
+        return Resolve(result, point, image.Width, leftEdge);
+    }
+
+    internal static async Task<OcrResult> Read(Bitmap image)
+    {
         var engine = Engine.Value ?? throw new NotSupportedException("No Windows OCR language installed.");
         var data = image.LockBits(new Rectangle(Point.Empty, image.Size),
                                   ImageLockMode.ReadOnly, PixelFormat.Format32bppRgb);
@@ -44,7 +50,11 @@ internal static class ScreenText
         writer.WriteBytes(pixels);
         using var bitmap = SoftwareBitmap.CreateCopyFromBuffer(writer.DetachBuffer(),
             BitmapPixelFormat.Bgra8, image.Width, image.Height, BitmapAlphaMode.Ignore);
-        var result = await engine.RecognizeAsync(bitmap);
+        return await engine.RecognizeAsync(bitmap);
+    }
+
+    internal static string? Resolve(OcrResult result, Point point, int width, bool leftEdge)
+    {
         foreach (var line in result.Lines) {
             foreach (var word in line.Words) {
                 var box = word.BoundingRect;
@@ -52,7 +62,7 @@ internal static class ScreenText
                     point.Y < box.Top-2 || point.Y >= box.Bottom+2) continue;
                 var words = line.Words;
                 if ((!leftEdge && words[0].BoundingRect.Left <= 1) ||
-                    words[^1].BoundingRect.Right >= image.Width-1) return null;
+                    words[^1].BoundingRect.Right >= width-1) return null;
                 // Map the pointed word into the original line, preserving spaces.
                 int offset = 0;
                 foreach (var token in words) {
