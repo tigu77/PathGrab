@@ -8,7 +8,15 @@ sealed partial class Grab : Form
 {
     readonly Timer timer = new() { Interval = 80 };
     readonly ToolStripMenuItem moves = new("Allow moves") { CheckOnClick = true };
-    Point? anchor, down;
+    const string SettingsKey = @"HKEY_CURRENT_USER\Software\PathGrab";
+    readonly ToolStripMenuItem ocr = new("Screen text recognition (OCR)") {
+        CheckOnClick = true,
+        Checked = Microsoft.Win32.Registry.GetValue(SettingsKey, "OcrFallback", 0) is 1,
+        ToolTipText = "Read a small area around the pointer locally only when normal lookup fails."
+    };
+    Point? anchor, down, lastOcr;
+    int generation;
+    bool recognizing;
     bool busy, dragging;
     string? file;
     long checkedAt;
@@ -22,6 +30,12 @@ sealed partial class Grab : Form
         using var menu = new ContextMenuStrip();
         menu.Items.Add("Hold Ctrl to drag or copy a path").Enabled = false;
         menu.Items.Add(grab.moves);
+        menu.Items.Add(grab.ocr);
+        grab.ocr.CheckedChanged += (_, _) => {
+            grab.generation++;
+            grab.lastOcr = null;
+            Microsoft.Win32.Registry.SetValue(SettingsKey, "OcrFallback", grab.ocr.Checked ? 1 : 0);
+        };
         menu.Items.Add("Quit", null, (_, _) => Application.Exit());
         using var tray = new NotifyIcon {
             Icon = grab.Icon, Text = "PathGrab", ContextMenuStrip = menu, Visible = true
@@ -52,21 +66,46 @@ sealed partial class Grab : Form
         if (dragging || down != null || copy.Capture) return;
         if (!ModifierKeys.HasFlag(Keys.Control) || MouseButtons != MouseButtons.None) {
             if (Visible) Hide();
-            anchor = null;
+            if (anchor != null) generation++;
+            anchor = lastOcr = null;
             return;
         }
         Point p = Cursor.Position;
         if (Visible && Bounds.Contains(p)) return;
         if (Visible) Hide();
+        if (p != anchor) { generation++; lastOcr = null; }
         if (busy || (p == anchor && Environment.TickCount64-checkedAt < 600)) return;
         anchor = p;
         checkedAt = Environment.TickCount64;
+        int ticket = generation;
+        bool Current() => !IsDisposed && ticket == generation && anchor == p && Cursor.Position == p &&
+            ModifierKeys.HasFlag(Keys.Control) && MouseButtons == MouseButtons.None;
         busy = true;
-        try { file = await Task.Run(() => Lookup(p)); }
-        catch (Exception) { return; } // UIA providers can disappear or reject access.
+        Rectangle surface = default;
+        string? result;
+        try { result = await Task.Run(() => Lookup(p, out surface)); }
+        catch (Exception) { return; } // A UIA provider can disappear.
         finally { busy = false; }
-        if (file == null || anchor != p || Cursor.Position != p ||
-            !ModifierKeys.HasFlag(Keys.Control) || MouseButtons != MouseButtons.None) return;
+        if (!Current()) return;
+        if (result == null && ocr.Checked && !recognizing && lastOcr != p && surface.Contains(p)) {
+            await Task.Delay(200);
+            if (!Current() || !ocr.Checked || recognizing) return;
+            var visible = Rectangle.Intersect(surface, Screen.FromPoint(p).Bounds);
+            var rect = ScreenText.Region(p, visible, Px(1100), Px(28));
+            if (rect.Width < 12 || rect.Height < 7) return;
+            lastOcr = p;
+            recognizing = true;
+            try {
+                using var image = ScreenText.Capture(rect);
+                var local = new Point(p.X-rect.X, p.Y-rect.Y);
+                result = await Task.Run(() => ScreenText.Recognize(image, local, rect.Left == surface.Left));
+            } catch (Exception) {
+                if (!IsDisposed && ticket == generation)
+                    ocr.Text = "Screen text recognition (OCR unavailable)";
+            } finally { recognizing = false; }
+        }
+        if (result == null || !Current()) return;
+        file = result;
         Configure(file);
         var area = Screen.FromPoint(p).Bounds;
         Location = new Point(Math.Clamp(p.X-Px(29),area.Left,area.Right-Width),

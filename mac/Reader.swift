@@ -116,6 +116,12 @@ private func adjacentText(_ root: AXUIElement, point: CGPoint, canvas: CGRect?, 
 }
 
 func lookup(_ point: CGPoint) -> URL? {
+    var unused: CGRect?
+    return lookup(point, captureArea: &unused)
+}
+
+func lookup(_ point: CGPoint, captureArea: inout CGRect?) -> URL? {
+    captureArea = nil
     var hit: AXUIElement?
     let system = AXUIElementCreateSystemWide()
     AXUIElementSetMessagingTimeout(system, 0.15)
@@ -133,6 +139,7 @@ func lookup(_ point: CGPoint) -> URL? {
        writable.boolValue, (read(provider, "AXManualAccessibility") as? Bool) != true {
         AXUIElementSetAttributeValue(provider, flag, kCFBooleanTrue)
     }
+    let hitElement = element
     var search = PathLookup(point)
     var canvas: CGRect?
     var ancestors = [AXUIElement]()
@@ -150,7 +157,7 @@ func lookup(_ point: CGPoint) -> URL? {
         let cursor = isLabel ? Path.labelOffset(index, frame: frame, point: point) : index
         if let cursor, let (line, offset) = textAtPointer(element, index: cursor) {
             if let url = search.line(line, at: offset, directory: workingDirectory(element)) { return url }
-            if role == "AXTextArea" { return nil }
+            if role == "AXTextArea" { break }
         }
         if isLabel || container {
             for key in ["AXValue", "AXTitle", "AXDescription"] {
@@ -181,5 +188,9 @@ func lookup(_ point: CGPoint) -> URL? {
             return url
         }
     }
-    return search.fallback()
+    if let file = search.fallback() { return file }
+    if ScreenText.enabled, let frame = labelFrame(hitElement), frame.contains(point) {
+        captureArea = frame
+    }
+    return nil
 }

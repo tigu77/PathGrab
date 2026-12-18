@@ -18,3 +18,9 @@ build/PathGrab.icns: tools/Icons.swift
 	mkdir -p build/PathGrab.iconset
 	swift -module-cache-path build/cache tools/Icons.swift
 	iconutil -c icns build/PathGrab.iconset
+
+.PHONY: test-ocr
+test-ocr:
+	mkdir -p build
+	$(SWIFT) mac/Path.swift mac/ScreenText.swift tests/ocr/main.swift -o build/ocrtest
+	build/ocrtest

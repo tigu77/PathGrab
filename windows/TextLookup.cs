@@ -31,8 +31,10 @@ sealed partial class Grab
 
     static readonly TreeWalker Walker = TreeWalker.ControlViewWalker;
 
-    static string? Lookup(System.Drawing.Point point)
+    static string? Lookup(System.Drawing.Point point, out System.Drawing.Rectangle surface)
     {
+        surface = default;
+        System.Drawing.Rectangle candidate = default;
         var p = new System.Windows.Point(point.X, point.Y);
         var search = new PathLookup();
         var el = AutomationElement.FromPoint(p);
@@ -40,9 +42,13 @@ sealed partial class Grab
         for (int depth=0; depth<8 && el != null; depth++, el=Walker.GetParent(el)) {
             if (el.Current.IsPassword) return null;
             var type = el.Current.ControlType;
-            if (type == ControlType.Window) break;
+
             bool label = type == ControlType.Text || type == ControlType.Hyperlink;
             var bounds = el.Current.BoundingRectangle;
+            if (depth == 0 && bounds.Contains(p) && !bounds.IsEmpty)
+                candidate = System.Drawing.Rectangle.FromLTRB((int)Math.Ceiling(bounds.Left),
+                    (int)Math.Ceiling(bounds.Top), (int)Math.Floor(bounds.Right), (int)Math.Floor(bounds.Bottom));
+            if (type == ControlType.Window) break;
             if (!bounds.IsEmpty && !bounds.Contains(p)) continue;
             if (depth == 0 && (type == ControlType.Image || type == ControlType.Custom))
                 canvas = el;
@@ -51,7 +57,7 @@ sealed partial class Grab
                 var range = ((TextPattern)pattern).RangeFromPoint(p);
                 bool suspectZero = label && !bounds.IsEmpty && p.X-bounds.Left > bounds.Height;
                 if (range != null && FromRange(range, search, suspectZero) is string file) return file;
-                if (type == ControlType.Edit) return null;
+                if (type == ControlType.Edit) break;
             }
             if (bounds.IsEmpty) continue;
             if (label && search.Label(el.Current.Name, p.X-bounds.Left, bounds.Width, bounds.Height) is string path)
@@ -70,7 +76,9 @@ sealed partial class Grab
             if (root != null && root.Current.ControlType != ControlType.Window &&
                 Nearby(root, p, search, 6, ref budget) is string nearby) return nearby;
         }
-        return search.Fallback();
+        var fallback = search.Fallback();
+        if (fallback == null) surface = candidate;
+        return fallback;
     }
 
     static string? Nearby(AutomationElement root, System.Windows.Point p, PathLookup search,

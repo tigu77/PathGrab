@@ -1,6 +1,7 @@
 import Cocoa
 
-final class Controller: NSObject, NSApplicationDelegate {
+final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
+    func menuWillOpen(_ menu: NSMenu) { updateOCRItem() }
     let status = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
     let panel = NSPanel(contentRect: NSRect(x: 0,y: 0,width: 260,height: 60),
                         styleMask: [.borderless,.nonactivatingPanel], backing: .buffered, defer: false)
@@ -8,6 +9,10 @@ final class Controller: NSObject, NSApplicationDelegate {
     var polling: Timer?
     var trusted: Bool?
     let permission = NSMenuItem(title: "손쉬운 사용 권한 설정…", action: #selector(settings), keyEquivalent: "")
+    let ocrItem = NSMenuItem(title: "화면 문자 인식 (OCR)", action: #selector(toggleOCR), keyEquivalent: "")
+    var recognizing = false
+    var lastOCR: NSPoint?
+    var generation = 0
     var busy = false
     var last: NSPoint?
     var lastCheck = Date.distantPast
@@ -35,8 +40,15 @@ final class Controller: NSObject, NSApplicationDelegate {
         menu.addItem(.separator())
         permission.target = self
         menu.addItem(permission)
+        if #available(macOS 15.2, *) {
+            ocrItem.target = self
+            ocrItem.toolTip = "경로를 찾지 못하면 키를 누른 동안 포인터 주변만 이 Mac에서 읽습니다."
+            menu.addItem(ocrItem)
+            updateOCRItem()
+        }
         menu.addItem(withTitle: "PathGrab 종료", action: #selector(quit), keyEquivalent: "q").target = self
         status.menu = menu
+        menu.delegate = self
         panel.level = .floating
         panel.hidesOnDeactivate = false
         panel.collectionBehavior = [.canJoinAllSpaces,.fullScreenAuxiliary]
@@ -59,6 +71,21 @@ final class Controller: NSObject, NSApplicationDelegate {
             return event
         }
     }
+    func updateOCRItem() {
+        ocrItem.state = ScreenText.enabled ? .on : .off
+        ocrItem.title = ScreenText.enabled && !CGPreflightScreenCaptureAccess()
+            ? "화면 문자 인식 (권한 필요)" : "화면 문자 인식 (OCR)"
+    }
+    @objc func toggleOCR() {
+        generation += 1
+        UserDefaults.standard.set(!ScreenText.enabled, forKey: ScreenText.key)
+        if ScreenText.enabled && !CGPreflightScreenCaptureAccess() {
+            if !CGRequestScreenCaptureAccess() {
+                NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture")!)
+            }
+        }
+        updateOCRItem()
+    }
     func checkAccess() {
         let allowed = AXIsProcessTrusted()
         guard allowed != trusted else { return }
@@ -68,10 +95,10 @@ final class Controller: NSObject, NSApplicationDelegate {
         status.button?.title = name + (allowed ? "" : "⚠")
         let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
         status.button?.toolTip = "PathGrab \(version)" + (allowed ? "" : " · 손쉬운 사용 권한이 필요합니다")
-        if !allowed { panel.orderOut(nil) }
+        if !allowed { generation += 1; panel.orderOut(nil) }
         if CommandLine.arguments.contains("--check-access") {
             let menuIcon = status.button?.image?.isTemplate == true
-            FileHandle.standardOutput.write(Data("Accessibility: \(allowed), menu icon: \(menuIcon)\n".utf8))
+            FileHandle.standardOutput.write(Data("Accessibility: \(allowed), menu icon: \(menuIcon), OCR: \(ScreenText.enabled)\n".utf8))
         }
     }
     func wake() {
@@ -101,6 +128,8 @@ final class Controller: NSObject, NSApplicationDelegate {
         if grab.dragging || grab.origin != nil || grab.copyButton.trackingClick { return }
         let held = Setting.held
         if !held || NSEvent.pressedMouseButtons != 0 {
+            generation += 1
+            lastOCR = nil
             if !held {
                 polling?.invalidate()
                 polling = nil
@@ -111,6 +140,7 @@ final class Controller: NSObject, NSApplicationDelegate {
         }
         let p = NSEvent.mouseLocation
         if panel.isVisible, panel.frame.contains(p) { return }
+        if last != p { generation += 1; lastOCR = nil }
         panel.orderOut(nil)
         guard !busy, AXIsProcessTrusted(), let screen = NSScreen.screens.first,
               last != p || Date().timeIntervalSince(lastCheck) > 0.6 else { return }
@@ -118,18 +148,43 @@ final class Controller: NSObject, NSApplicationDelegate {
         lastCheck = Date()
         busy = true
         let point = CGPoint(x:p.x,y:screen.frame.maxY-p.y)
+        let ticket = generation
+        let display = NSScreen.screens.first { $0.frame.contains(p) }?.frame ?? screen.frame
+        let visible = CGRect(x:display.minX, y:screen.frame.maxY-display.maxY,
+                             width:display.width, height:display.height)
+        let valid = {
+            self.generation == ticket && self.trusted == true && self.last == p &&
+                NSEvent.mouseLocation == p && Setting.held && NSEvent.pressedMouseButtons == 0
+        }
+        let finish: (URL?) -> Void = { file in
+            guard let file, valid(), !self.panel.isVisible else {return}
+            let size = self.grab.configure(file, moving: Setting.operation == .move)
+            let x = max(display.minX, min(p.x-29, display.maxX-size.width))
+            let y = max(display.minY, min(p.y-40, display.maxY-size.height))
+            self.panel.setFrame(NSRect(origin: NSPoint(x:x,y:y),size:size), display:true)
+            self.panel.orderFrontRegardless()
+        }
         DispatchQueue.global(qos: .userInitiated).async {
-            let file = lookup(point)
+            var bounds: CGRect?
+            let file = lookup(point, captureArea: &bounds)
+            let surface = bounds
             DispatchQueue.main.async {
                 self.busy = false
-                guard let file, self.last == p, NSEvent.mouseLocation == p,
-                      Setting.held, NSEvent.pressedMouseButtons == 0 else { return }
-                let size = self.grab.configure(file, moving: Setting.operation == .move)
-                let area = NSScreen.screens.first { $0.frame.contains(p) }?.frame ?? screen.frame
-                let x = max(area.minX, min(p.x-29, area.maxX-size.width))
-                let y = max(area.minY, min(p.y-40, area.maxY-size.height))
-                self.panel.setFrame(NSRect(origin: NSPoint(x: x, y: y), size: size), display: true)
-                self.panel.orderFrontRegardless()
+                guard #available(macOS 15.2, *), file == nil, let surface, valid(),
+                      ScreenText.enabled, !self.recognizing, self.lastOCR != p, CGPreflightScreenCaptureAccess()
+                else { finish(file); return }
+                DispatchQueue.main.asyncAfter(deadline: .now()+0.20) {
+                    guard valid(), ScreenText.enabled else { finish(nil); return }
+                    self.recognizing = true
+                    self.lastOCR = p
+                    let rect = ScreenText.region(point: point, visible: surface.intersection(visible))
+                    ScreenText.capture(rect, point: point, atLeftEdge: rect.minX == floor(surface.minX)) { result in
+                        DispatchQueue.main.async {
+                            self.recognizing = false
+                            finish(result)
+                        }
+                    }
+                }
             }
         }
     }
