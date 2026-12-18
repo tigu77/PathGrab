@@ -144,12 +144,16 @@ func lookup(_ point: CGPoint) -> URL? {
     }
     var surface: CGRect?
     var searchSiblings = false
+    var metadata: String?
+    var visiblePath = false
     var budget = 72
     for depth in 0..<8 {
         AXUIElementSetMessagingTimeout(element, 0.15)
         if read(element, "AXSubrole") as? String == "AXSecureTextField" { return nil }
-        let cursor = range(read(element, "AXRangeForPosition", pos))
         let role = read(element, "AXRole") as? String
+        var cursor = range(read(element, "AXRangeForPosition", pos))
+        if role == "AXStaticText", cursor?.location == 0,
+           Path.labelOffset(0, frame: labelFrame(element), point: point) == nil { cursor = nil }
         if depth == 0 {
             searchSiblings = role == "AXImage" || role == "AXCanvas"
             if let frame = labelFrame(element), frame.contains(point) { surface = frame }
@@ -165,6 +169,7 @@ func lookup(_ point: CGPoint) -> URL? {
         if role == "AXStaticText" || role == "AXLink" || role == "AXCode" {
             for key in ["AXValue", "AXTitle", "AXDescription"] {
                 guard let s = read(element, key) as? String else { continue }
+                if s.contains("/") { visiblePath = true }
                 if let url = Path.label(s, offset: cursor?.location) { return url }
                 if let url = commandAt(element, s, point) { return url }
                 if cursor == nil, let frame = labelFrame(element), frame.height < 60,
@@ -176,8 +181,17 @@ func lookup(_ point: CGPoint) -> URL? {
                 if let s = read(element, key) as? String, let url = commandAt(element, s, point) { return url }
             }
         }
+        // Visible path text takes priority over any hidden target.
+        if depth <= 2, !visiblePath, let frame = labelFrame(element), frame.contains(point) {
+            if role == "AXLink", let target = read(element, "AXURL") {
+                metadata = (target as? URL)?.absoluteString ?? (target as? String)
+            } else if metadata == nil, frame.height <= 80,
+                      role == "AXStaticText" || role == "AXGroup" || role == "AXButton" {
+                if let help = read(element, "AXHelp") as? String, !help.isEmpty { metadata = help }
+            }
+        }
         guard let parent = read(element, "AXParent"), CFGetTypeID(parent) == AXUIElementGetTypeID() else { break }
         element = parent as! AXUIElement
     }
-    return nil
+    return visiblePath ? nil : metadata.flatMap(Path.localTarget)
 }

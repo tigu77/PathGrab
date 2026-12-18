@@ -50,6 +50,30 @@ enum Path {
         return find(text, at: min(max(offset,0),text.utf16.count-1))
     }
 
+    // Treat metadata as a single literal path. Never follow remote or web URLs.
+    static func localTarget(_ value: String) -> URL? {
+        guard value.utf16.count <= 4096, !value.contains("\n"), !value.contains("\r") else { return nil }
+        let path: String
+        if value.hasPrefix("file:///") {
+            guard let url = URL(string: value), url.isFileURL, url.query == nil,
+                  url.fragment == nil, (url.host ?? "").isEmpty else { return nil }
+            path = url.path
+        } else if value.hasPrefix("~/") {
+            path = (value as NSString).expandingTildeInPath
+        } else {
+            path = value
+        }
+        guard path.hasPrefix("/"), path != "/", !path.hasPrefix("//"), !path.contains("\0"),
+              FileManager.default.fileExists(atPath: path) else { return nil }
+        return URL(fileURLWithPath: path)
+    }
+
+    static func labelOffset(_ index: Int?, frame: CGRect?, point: CGPoint) -> Int? {
+        // Chromium may report position zero everywhere on a static label.
+        guard index == 0, let frame, point.x > frame.minX + frame.height else { return index }
+        return nil
+    }
+
     // Chromium may expose an entire inline code span without a character range.
     static func label(_ text: String, offset: Int?) -> URL? {
         guard text.utf16.count <= 4096 else { return nil }

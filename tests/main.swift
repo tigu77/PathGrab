@@ -95,4 +95,13 @@ precondition(Path.atPoint(row, box: testBounds, point: .init(x: 15, y: 8))?.path
 precondition(Path.atPoint(row, box: testBounds, point: .init(x: 90, y: 8))?.path == "/System")
 precondition(Path.atPoint(row, box: testBounds, point: .init(x: 90, y: 25)) == nil)
 precondition(Path.atPoint("/tmp\n/System", box: testBounds, point: .init(x: 15, y: 8)) == nil)
-print("Path, pointer and terminal grid checks passed")
+precondition(Path.localTarget(file.absoluteString)?.path == file.path)
+precondition(Path.localTarget(file.path)?.path == file.path)
+for bad in ["file://remote.invalid/tmp", "//remote/share", "https://host/tmp", "file:///tmp?foo",
+            "file:///tmp#fragment", "Open /tmp", "/tmp\n/System", "/tmp/not-found-\(UUID())"] {
+    precondition(Path.localTarget(bad) == nil)
+}
+precondition(Path.labelOffset(0, frame:testBounds, point:.init(x:90,y:8)) == nil)
+precondition(Path.labelOffset(0, frame:testBounds, point:.init(x:3,y:8)) == 0)
+precondition(Path.labelOffset(5, frame:testBounds, point:.init(x:90,y:8)) == 5)
+print("Path, pointer, local link and terminal grid checks passed")
