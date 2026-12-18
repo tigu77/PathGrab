@@ -25,3 +25,13 @@ let strip = ScreenText.region(point: CGPoint(x: -790, y: 21), visible: small)
 precondition(small.contains(strip) && strip.height <= 28)
 precondition(ScreenText.region(point: .zero, visible: small).isEmpty)
 print("Light, dark, off-target and display bounds passed")
+
+let suite = "org.pathgrab.tests." + UUID().uuidString
+let defaults = UserDefaults(suiteName: suite)!
+defer { defaults.removePersistentDomain(forName: suite) }
+precondition(ScreenText.preference(in: defaults))
+defaults.set(false, forKey: ScreenText.key)
+precondition(!ScreenText.preference(in: defaults))
+defaults.set(true, forKey: ScreenText.key)
+precondition(ScreenText.preference(in: defaults))
+print("Default on and explicit preferences passed")

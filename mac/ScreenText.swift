@@ -5,7 +5,12 @@ import Vision
 enum ScreenText {
     static let key = "ocrFallbackEnabled"
     static var enabled: Bool {
-        UserDefaults.standard.bool(forKey: key)
+        guard #available(macOS 15.2, *) else { return false }
+        return preference(in: .standard)
+    }
+
+    static func preference(in defaults: UserDefaults) -> Bool {
+        defaults.object(forKey: key) as? Bool ?? true
     }
 
     // All positions are global display points with a top-left origin.

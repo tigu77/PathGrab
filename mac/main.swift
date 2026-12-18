@@ -42,7 +42,7 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(permission)
         if #available(macOS 15.2, *) {
             ocrItem.target = self
-            ocrItem.toolTip = "경로를 찾지 못하면 키를 누른 동안 포인터 주변만 이 Mac에서 읽습니다."
+            ocrItem.toolTip = "일반 인식 실패 시에만 포인터 주변을 캡처합니다. 이미지는 이 Mac에서만 처리하며 저장하거나 전송하지 않습니다."
             menu.addItem(ocrItem)
             updateOCRItem()
         }
@@ -55,8 +55,7 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
         panel.backgroundColor = .clear
         panel.isOpaque = false
         panel.contentView = grab
-        let options = ["AXTrustedCheckOptionPrompt": true] as CFDictionary
-        _ = AXIsProcessTrustedWithOptions(options)
+        introducePermissions()
         checkAccess()
         // Flags monitors can miss the initial press after a permission change.
         // Only inspect modifier state while idle. Never read typed characters.
@@ -71,6 +70,49 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
             return event
         }
     }
+    // Explain first, then let macOS show one permission request at a time.
+    private func introducePermissions() {
+        let defaults = UserDefaults.standard
+        let key = "didExplainPermissions"
+        let needsAX = !AXIsProcessTrusted()
+        let needsScreen = ScreenText.enabled && !CGPreflightScreenCaptureAccess()
+        guard !defaults.bool(forKey: key) else { return }
+        if !needsAX && !needsScreen {
+            defaults.set(true, forKey: key)
+            return
+        }
+
+        let alert = NSAlert()
+        alert.messageText = "PathGrab이 권한을 요청하는 이유"
+        var details = ["손쉬운 사용 · 필수\n활성화 키를 누르면 포인터 아래의 글자를 읽어 실제 파일이나 폴더를 찾습니다."]
+        if ScreenText.enabled {
+            details.append("화면 기록 · 선택\n일반 방식으로 경로를 찾지 못할 때만 포인터 주변의 좁은 영역을 캡처해 글자를 읽습니다(OCR).")
+            details.append("이미지는 이 Mac의 메모리에서만 처리합니다. 화면이나 소리를 녹화하거나, 이미지를 저장하거나 전송하지 않습니다.")
+        }
+        alert.informativeText = details.joined(separator: "\n\n")
+        alert.addButton(withTitle: "권한 설정 계속")
+        if ScreenText.enabled { alert.addButton(withTitle: "OCR 없이 계속") }
+        NSApp.activate(ignoringOtherApps: true)
+        if alert.runModal() == .alertSecondButtonReturn {
+            defaults.set(false, forKey: ScreenText.key)
+            updateOCRItem()
+        }
+        defaults.set(true, forKey: key)
+        if needsAX {
+            let options = ["AXTrustedCheckOptionPrompt": true] as CFDictionary
+            _ = AXIsProcessTrustedWithOptions(options)
+        }
+    }
+
+    private func requestScreenAccessOnce() {
+        let defaults = UserDefaults.standard
+        let key = "didRequestScreenAccess"
+        guard ScreenText.enabled, !defaults.bool(forKey: key) else { return }
+        defaults.set(true, forKey: key)
+        if !CGPreflightScreenCaptureAccess() { _ = CGRequestScreenCaptureAccess() }
+        updateOCRItem()
+    }
+
     func updateOCRItem() {
         ocrItem.state = ScreenText.enabled ? .on : .off
         ocrItem.title = ScreenText.enabled && !CGPreflightScreenCaptureAccess()
@@ -79,7 +121,8 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
     @objc func toggleOCR() {
         generation += 1
         UserDefaults.standard.set(!ScreenText.enabled, forKey: ScreenText.key)
-        if ScreenText.enabled && !CGPreflightScreenCaptureAccess() {
+        if ScreenText.enabled && AXIsProcessTrusted() && !CGPreflightScreenCaptureAccess() {
+            UserDefaults.standard.set(true, forKey: "didRequestScreenAccess")
             if !CGRequestScreenCaptureAccess() {
                 NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture")!)
             }
@@ -91,14 +134,16 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
         guard allowed != trusted else { return }
         trusted = allowed
         permission.isHidden = allowed
+        if allowed, #available(macOS 15.2, *) { requestScreenAccessOnce() }
         let name = status.button?.image == nil ? "PathGrab" : ""
         status.button?.title = name + (allowed ? "" : "⚠")
         let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
         status.button?.toolTip = "PathGrab \(version)" + (allowed ? "" : " · 손쉬운 사용 권한이 필요합니다")
         if !allowed { generation += 1; panel.orderOut(nil) }
         if CommandLine.arguments.contains("--check-access") {
+            let screen = ScreenText.enabled && CGPreflightScreenCaptureAccess()
             let menuIcon = status.button?.image?.isTemplate == true
-            FileHandle.standardOutput.write(Data("Accessibility: \(allowed), menu icon: \(menuIcon), OCR: \(ScreenText.enabled)\n".utf8))
+            FileHandle.standardOutput.write(Data("Accessibility: \(allowed), menu icon: \(menuIcon), OCR: \(ScreenText.enabled), screen: \(screen)\n".utf8))
         }
     }
     func wake() {

@@ -43,7 +43,7 @@ static class PopupTests
         if (Environment.GetEnvironmentVariable("GITHUB_ACTIONS") != "true") throw new Exception("CI only");
         Application.EnableVisualStyles();
         using var popup = new Grab();
-        if (popup.OcrEnabled) throw new Exception("OCR must default to off");
+        if (!popup.OcrEnabled) throw new Exception("OCR must default to on");
         var dir = Directory.CreateTempSubdirectory();
         try {
             var longDir = dir.CreateSubdirectory(new string('a',70) + @"\프로젝트 자료");

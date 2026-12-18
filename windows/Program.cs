@@ -11,7 +11,7 @@ sealed partial class Grab : Form
     const string SettingsKey = @"HKEY_CURRENT_USER\Software\PathGrab";
     readonly ToolStripMenuItem ocr = new("Screen text recognition (OCR)") {
         CheckOnClick = true,
-        Checked = Microsoft.Win32.Registry.GetValue(SettingsKey, "OcrFallback", 0) is 1,
+        Checked = Microsoft.Win32.Registry.GetValue(SettingsKey, "OcrFallback", 1) is null or 1,
         ToolTipText = "Read a small area around the pointer locally only when normal lookup fails."
     };
     Point? anchor, down, lastOcr;
