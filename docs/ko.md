@@ -1,0 +1,28 @@
+# PathGrab · 한국어
+
+[English](../README.md) · [🌐](../README.md#languages) · [MIT](../LICENSE)
+
+텍스트로 적힌 경로에서 파일이나 폴더를 바로 끌어 놓습니다.
+
+1. Mac에서는 시스템 설정 → 개인정보 보호 및 보안 → 손쉬운 사용에서 PathGrab을 허용합니다. Windows에서는 .NET 10 Desktop Runtime을 설치하고 PathGrab.exe를 실행합니다.
+2. 실제로 존재하는 경로에 포인터를 놓고 Mac은 ⌥, Windows는 Ctrl을 누릅니다. 이름이 뜨면 확인하고 폴더나 첨부 영역으로 끌어 놓으세요.
+3. Mac 메뉴에서 활성화 키와 클릭 동작, 복사 또는 이동을 선택합니다. 클릭하면 기본적으로 Finder에서 위치가 열립니다. 이동 설정은 재시작 후에도 유지됩니다. Windows는 트레이에서 Allow moves를 켜고 드래그 시작 후 Ctrl을 놓으면 이동을 허용합니다.
+
+> 이동하면 원본 위치가 바뀔 수 있습니다. 처음에는 복사본으로 시험하세요. ⚠가 남아 있으면 손쉬운 사용 목록에서 이전 앱을 제거하고 현재 설치된 앱을 추가하세요. 없는 경로나 앱이 접근성 기능에 제공하지 않는 텍스트는 인식할 수 없습니다.
+
+### macOS 13+ · Xcode Command Line Tools
+
+```sh
+make mac test
+open build/PathGrab.app
+```
+
+`~/Downloads/report.pdf`
+
+### Windows x64 · [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)
+
+```powershell
+dotnet publish windows -c Release -r win-x64 --self-contained false -p:DebugType=None -o build/win
+```
+
+`C:\Users\me\Downloads\report.pdf`

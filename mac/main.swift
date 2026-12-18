@@ -132,7 +132,8 @@ final class Controller: NSObject, NSApplicationDelegate {
         permission.isHidden = allowed
         let name = status.button?.image == nil ? "PathGrab" : ""
         status.button?.title = name + (allowed ? "" : "⚠")
-        status.button?.toolTip = allowed ? "PathGrab" : "PathGrab · 손쉬운 사용 권한이 필요합니다"
+        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
+        status.button?.toolTip = "PathGrab \(version)" + (allowed ? "" : " · 손쉬운 사용 권한이 필요합니다")
         if !allowed { panel.orderOut(nil) }
         if CommandLine.arguments.contains("--check-access") {
             let menuIcon = status.button?.image?.isTemplate == true

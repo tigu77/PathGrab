@@ -4,3 +4,8 @@ bin/
 obj/
 .vs/
 *.user
+
+/Signing.local.mk
+*.p12
+*.key
+*.pem

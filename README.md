@@ -1,8 +1,12 @@
 # PathGrab
 
-Drag a file straight from its path in text. 경로 위에 마우스를 올리고 키를 누른 뒤, 파일명이 뜨면 그대로 끌어 놓으세요.
+Drag a file straight from its path in text. Move the pointer over a path, hold a key and drag the filename that appears.
 
-**0.1.5 · Experimental** — macOS and Windows. System-wide activation, with text recognition limited by each app's accessibility support. No plug-ins, clipboard watcher, screenshots, history or analytics.
+### Languages
+
+[English](README.md) · [한국어](docs/ko.md) · [日本語](docs/ja.md) · [简体中文](docs/zh-CN.md) · [繁體中文](docs/zh-TW.md) · [Español](docs/es.md) · [Français](docs/fr.md) · [Deutsch](docs/de.md) · [Português (Brasil)](docs/pt-BR.md) · [Italiano](docs/it.md) · [Русский](docs/ru.md) · [हिन्दी](docs/hi.md) · [العربية](docs/ar.md) · [Bahasa Indonesia](docs/id.md) · [Tiếng Việt](docs/vi.md) · [Türkçe](docs/tr.md)
+
+**0.1.6 · Experimental** — macOS and Windows. System-wide activation, with text recognition limited by each app's accessibility support. No plug-ins, clipboard watcher, screenshots, history or analytics.
 
 | Platform | Hold while hovering | Example |
 | --- | --- | --- |
@@ -10,16 +14,6 @@ Drag a file straight from its path in text. 경로 위에 마우스를 올리고
 | Windows | Ctrl | `C:\Users\me\Downloads\report.pdf` |
 
 By default on macOS, Option-click the preview to open a folder or reveal a file in Finder. Missing paths show no preview.
-
-### 사용법
-
-Mac 메뉴 막대의 폴더와 화살표 아이콘에서 활성화 키(⌥, ⌘, ⇧), 클릭 동작(Finder에서 보기, 바로 열기, 경로 복사), 드래그 동작(복사, 이동)을 선택합니다. 설정은 자동 저장됩니다. 기본 설정에서는 ⌥를 누른 채 표시된 이름을 클릭하면 Finder에서 폴더가 열리거나 파일이 선택됩니다. 경로가 없으면 표시되지 않습니다.
-
-1. Mac은 PathGrab.app을 응용 프로그램 폴더로 옮겨 실행합니다. 시스템 설정 → 개인정보 보호 및 보안 → 손쉬운 사용에서 PathGrab을 허용합니다. 메뉴 막대에 ⚠가 남으면 기존 PathGrab 항목을 제거하고 현재 실행 중인 앱을 다시 추가합니다. Windows는 .NET 10 Desktop Runtime 설치 후 압축을 모두 풀고 PathGrab.exe를 실행합니다.
-2. 실제로 존재하는 파일이나 폴더의 경로 위에서 위 표의 키를 누릅니다. 작은 파일명 표시가 뜨면 이름을 확인하고 그 자리에서 드래그합니다.
-3. Mac은 메뉴에서 선택한 드래그 동작을 요청합니다. 이동은 원본 위치를 바꾸며 다음 실행에도 유지됩니다. Windows에서 복사하려면 키를 누른 채 놓습니다. 이동하려면 트레이에서 **Allow moves**를 체크한 뒤 드래그가 시작되면 키를 놓습니다. Windows에서는 Shift로 이동을 요청할 수 있습니다. 최종 동작은 대상 앱과 볼륨에 따라 달라집니다. Windows의 이동 허용 설정은 앱을 종료하면 초기화됩니다.
-
-표시가 안 뜨면 해당 앱이 접근성 API에 텍스트를 노출하지 않거나 경로를 찾을 수 없는 경우입니다. 처음에는 임시 파일로 시험해 보세요.
 
 ### Quick start
 
@@ -42,7 +36,16 @@ Windows x64 with the .NET 10 SDK:
 dotnet publish windows -c Release -r win-x64 --self-contained false -p:DebugType=None -o build/win
 ```
 
-The Mac build is ad hoc signed. Neither build has a distribution certificate. Rebuilding may require granting Accessibility access again.
+### Keeping Accessibility access across Mac builds
+
+The default build uses an ad hoc signature. Its identity can change whenever the executable changes. For repeated installs, use a consistent signing identity in your own keychain and keep the bundle identifier and installation path stable.
+
+1. Find a code signing identity with `security find-identity -p codesigning`.
+2. Create the ignored file `Signing.local.mk` in the repository root with one line, `SIGN_IDENTITY := YOUR_CERTIFICATE_SHA1`. Substitute the fingerprint for your signing identity. Keep private keys in the keychain.
+3. Run `make mac test`. Before replacing a previously signed copy, run `sh tools/check-update.sh ~/Applications/PathGrab.app build/PathGrab.app`. The check rejects ad hoc builds. When switching from ad hoc signing for the first time, expect a new Accessibility prompt.
+4. Keep using the same signing identity. The check compares signing requirements. A live Accessibility test still requires granting permission and installing the next build.
+
+Local signing does not provide Developer ID distribution or notarization. See [Apple’s code signing guidance](https://developer.apple.com/library/archive/technotes/tn2206/).
 
 ### Scope and privacy
 
