@@ -2,7 +2,7 @@
 
 **Drag and drop files directly from paths in text.** PathGrab is an open-source menu bar app for macOS and system tray utility for Windows. Hover over a local file or folder path in a chat, browser or terminal, hold **⌥ Option** on Mac or **Ctrl** on Windows, then drag the file to a folder, email or upload field.
 
-**[macOS 13+ · Apple Silicon (.pkg)](https://github.com/tigu77/PathGrab/releases/download/v0.1.9/PathGrab-0.1.9-macOS-arm64.pkg)**　 · 　**[Windows x64 (Setup.exe)](https://github.com/tigu77/PathGrab/releases/download/v0.1.9/PathGrab-0.1.9-Windows-x64-Setup.exe)**
+**[macOS 13+ · Apple Silicon (.pkg)](https://github.com/tigu77/PathGrab/releases/download/v0.1.10/PathGrab-0.1.10-macOS-arm64.pkg)**　 · 　**[Windows x64 (Setup.exe)](https://github.com/tigu77/PathGrab/releases/download/v0.1.10/PathGrab-0.1.10-Windows-x64-Setup.exe)**
 
 ![PathGrab demo showing the parent folder, copying the full file path and dragging a PDF into a message](docs/media/pathgrab.gif)
 
@@ -15,7 +15,7 @@
 - **Mac** — Quit any running copy. Run the PKG and open PathGrab from `~/Applications`. Allow PathGrab in System Settings → Privacy & Security → Accessibility. The app is self-signed and the installer is unsigned. Apple has not notarized this preview. macOS may block it.
 - **Windows** — Run Setup and launch PathGrab from Start. The installer includes the .NET runtime and installs for the current user. Windows may warn about the unsigned installer. Only the separate ZIP download requires the [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0).
 
-[v0.1.9 release notes](https://github.com/tigu77/PathGrab/releases/tag/v0.1.9) · [SHA-256 checksums](https://github.com/tigu77/PathGrab/releases/download/v0.1.9/SHA256SUMS.txt)
+[v0.1.10 release notes](https://github.com/tigu77/PathGrab/releases/tag/v0.1.10) · [SHA-256 checksums](https://github.com/tigu77/PathGrab/releases/download/v0.1.10/SHA256SUMS.txt)
 
 ### Languages
 
@@ -28,22 +28,26 @@
 
 Click the preview to open a folder or reveal a file in Finder or File Explorer. On macOS you can change this default. Missing paths show no preview.
 
+### Browsers on macOS
+
+Chrome and Safari passed tests for plain text, inline code, input fields, two paths on one line, wrapped paths and filenames with spaces or Korean text. PathGrab can also read a local file link or a tooltip containing an existing absolute path when the browser exposes it. Check the preview before dragging, especially when the link label hides the destination.
+
 ### Terminal compatibility on macOS
 
 Allow PathGrab in **System Settings → Privacy & Security → Accessibility**. No extension or Screen Recording permission is required. These results cover local paths on macOS. Windows terminals have not been tested in this comparison.
 
 | Terminal | Test result | Setup |
 | --- | --- | --- |
-| Terminal.app | Works in v0.1.9, including wrapped paths | No extra settings |
-| iTerm2 | Works in v0.1.9, including wrapped paths | No extra settings |
-| VS Code integrated terminal | Works with the 0.1.10 source build, including wrapped paths | [Turn on accessibility support](#vs-code-setup) |
+| Terminal.app | Works since v0.1.9, including wrapped paths | No extra settings |
+| iTerm2 | Works since v0.1.9, including wrapped paths | No extra settings |
+| VS Code integrated terminal | Works in v0.1.10, including wrapped paths | [Turn on accessibility support](#vs-code-setup) |
 | Ghostty | Could read text but could not locate the path under the pointer | No verified workaround |
 | kitty | Could not identify the path under the pointer | No verified workaround |
 | WezTerm | Could not identify the path under the pointer | No verified workaround |
 
 #### VS Code setup
 
-1. [Build PathGrab from source](#build-from-source). The v0.1.9 download above predates this feature.
+1. Install PathGrab v0.1.10 and allow Accessibility access.
 2. Open VS Code Settings (⌘,) and search for `editor.accessibilitySupport`. Set **Editor: Accessibility Support** to **on**. [Screen reader mode](https://code.visualstudio.com/docs/configure/accessibility/accessibility) can disable code folding and the minimap. Choose **auto** to restore the default.
 3. In the integrated terminal, run `echo /System/Applications/Calculator.app`. Hold ⌥ over the output. The preview should show **Calculator.app**.
 

@@ -4,7 +4,7 @@
 
 텍스트로 적힌 경로에서 파일이나 폴더를 바로 끌어 놓습니다.
 
-**[macOS 13+ · Apple Silicon (.pkg)](https://github.com/tigu77/PathGrab/releases/download/v0.1.9/PathGrab-0.1.9-macOS-arm64.pkg)**　 · 　**[Windows x64 (Setup.exe)](https://github.com/tigu77/PathGrab/releases/download/v0.1.9/PathGrab-0.1.9-Windows-x64-Setup.exe)**
+**[macOS 13+ · Apple Silicon (.pkg)](https://github.com/tigu77/PathGrab/releases/download/v0.1.10/PathGrab-0.1.10-macOS-arm64.pkg)**　 · 　**[Windows x64 (Setup.exe)](https://github.com/tigu77/PathGrab/releases/download/v0.1.10/PathGrab-0.1.10-Windows-x64-Setup.exe)**
 
 ![PathGrab demo showing the parent folder, copying the full file path and dragging a PDF into a message](media/pathgrab.gif)
 
@@ -18,22 +18,26 @@
 
 > 이동하면 원본 위치가 바뀔 수 있습니다. 처음에는 복사본으로 시험하세요. ⚠가 남아 있으면 손쉬운 사용 목록에서 이전 앱을 제거하고 현재 설치된 앱을 추가하세요. 없는 경로나 앱이 접근성 기능에 제공하지 않는 텍스트는 인식할 수 없습니다.
 
+### Mac 브라우저 호환성
+
+Chrome과 Safari에서 일반 텍스트, 코드, 입력란, 한 줄의 여러 경로, 자동 줄바꿈, 한글과 공백이 포함된 파일명을 확인했습니다. 브라우저가 제공하는 로컬 파일 링크나 절대 경로로만 된 툴팁도 인식합니다. 링크 글자에 경로가 보이지 않으면 드래그 전에 팝업의 파일명과 상위 폴더를 확인하세요.
+
 ### macOS 터미널 호환성
 
 **시스템 설정 → 개인정보 보호 및 보안 → 손쉬운 사용**에서 PathGrab을 허용하세요. 확장 프로그램과 화면 기록 권한은 필요 없습니다. 아래 결과는 Mac의 로컬 경로로 확인했습니다. Windows 터미널은 이번 비교에서 테스트하지 않았습니다.
 
 | 터미널 | 테스트 결과 | 설정 방법 |
 | --- | --- | --- |
-| 기본 터미널(Terminal.app) | v0.1.9에서 자동 줄바꿈 경로까지 인식 | 추가 설정 없음 |
-| iTerm2 | v0.1.9에서 자동 줄바꿈 경로까지 인식 | 추가 설정 없음 |
-| VS Code 통합 터미널 | 0.1.10 소스 빌드에서 자동 줄바꿈 경로까지 인식 | [접근성 지원 켜기](#vs-code-설정) |
+| 기본 터미널(Terminal.app) | v0.1.9부터 자동 줄바꿈 경로까지 인식 | 추가 설정 없음 |
+| iTerm2 | v0.1.9부터 자동 줄바꿈 경로까지 인식 | 추가 설정 없음 |
+| VS Code 통합 터미널 | v0.1.10에서 자동 줄바꿈 경로까지 인식 | [접근성 지원 켜기](#vs-code-설정) |
 | Ghostty | 텍스트는 읽었지만 포인터 위치의 경로를 구분하지 못함 | 확인된 설정 없음 |
 | kitty | 포인터 위치의 경로를 인식하지 못함 | 확인된 설정 없음 |
 | WezTerm | 포인터 위치의 경로를 인식하지 못함 | 확인된 설정 없음 |
 
 #### VS Code 설정
 
-1. 아래 macOS 빌드 안내에 따라 0.1.10을 실행하세요. 위 다운로드 링크의 v0.1.9에는 이 기능이 없습니다.
+1. PathGrab v0.1.10을 설치하고 손쉬운 사용을 허용하세요.
 2. VS Code 설정(⌘,)에서 `editor.accessibilitySupport`를 검색해 **on**으로 바꾸세요. [화면 읽기 모드](https://code.visualstudio.com/docs/configure/accessibility/accessibility)에서는 코드 접기와 미니맵이 비활성화될 수 있습니다. 기본값은 **auto**입니다.
 3. 통합 터미널에서 `echo /System/Applications/Calculator.app`을 실행하세요. 출력된 경로 위에서 ⌥를 누르면 **Calculator.app**이 표시됩니다.
 
