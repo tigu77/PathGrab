@@ -43,6 +43,20 @@ private func commandAt(_ element: AXUIElement, _ text: String, _ point: CGPoint)
     }
 }
 
+private func terminalPath(_ element: AXUIElement, index: Int) -> (resolved: Bool, url: URL?) {
+    guard let count = read(element, "AXNumberOfCharacters") as? NSNumber,
+          index >= 0, index < count.intValue else { return (false,nil) }
+    let lower = max(0, index-2048)
+    var span = CFRange(location: lower, length: min(count.intValue, index+2048)-lower)
+    guard let arg = AXValueCreate(.cfRange, &span),
+          let buffer = read(element, "AXStringForRange", arg) as? String else { return (false,nil) }
+    var directory: URL?
+    if let window = read(element, "AXWindow"), CFGetTypeID(window) == AXUIElementGetTypeID() {
+        directory = Path.terminalDirectory(read(window as! AXUIElement, "AXDocument") as? String)
+    }
+    return (true, Path.terminalLine(buffer, at: index-lower, directory: directory))
+}
+
 func lookup(_ point: CGPoint) -> URL? {
     var hit: AXUIElement?
     let system = AXUIElementCreateSystemWide()
@@ -52,7 +66,8 @@ func lookup(_ point: CGPoint) -> URL? {
     guard var element = hit, let pos = AXValueCreate(.cgPoint, &p) else { return nil }
     var pid: pid_t = 0
     AXUIElementGetPid(element, &pid)
-    if NSRunningApplication(processIdentifier: pid)?.bundleIdentifier == "com.google.Chrome" {
+    let bundle = NSRunningApplication(processIdentifier: pid)?.bundleIdentifier
+    if bundle == "com.google.Chrome" {
         let chrome = AXUIElementCreateApplication(pid)
         AXUIElementSetMessagingTimeout(chrome, 0.15)
         if (read(chrome, "AXManualAccessibility") as? Bool) != true {
@@ -63,6 +78,11 @@ func lookup(_ point: CGPoint) -> URL? {
         AXUIElementSetMessagingTimeout(element, 0.15)
         if read(element, "AXSubrole") as? String == "AXSecureTextField" { return nil }
         let cursor = range(read(element, "AXRangeForPosition", pos))
+        if bundle == "com.apple.Terminal", let cursor,
+           read(element, "AXRole") as? String == "AXTextArea" {
+            let result = terminalPath(element, index: cursor.location)
+            if result.resolved { return result.url }
+        }
         if let cursor,
            let line = read(element, "AXLineForIndex", cursor.location as NSNumber),
            let span = read(element, "AXRangeForLine", line),

@@ -37,4 +37,26 @@ precondition(Path.changeDirectory("cd '\(root.path)' && ls")?.url.path == root.p
 precondition(Path.changeDirectory("cd \(file.path)") == nil)
 precondition(Path.changeDirectory("cd \(root.path)/missing && ls") == nil)
 precondition(Path.commandHit(cmd + String(repeating: " argument",count: 50), point: middle, frame:frame) { _ in nil }?.path == root.path)
-print("23 checks passed")
+
+let sub = root.appendingPathComponent("sample", isDirectory: true)
+try FileManager.default.createDirectory(at: sub, withIntermediateDirectories: false)
+let nested = sub.appendingPathComponent("hello.txt")
+try Data().write(to: nested)
+func terminal(_ line: String, _ marker: String, _ expected: URL?, base: URL? = root) {
+    let buffer = "unrelated line\n" + line + "\nother output"
+    let i = (buffer as NSString).range(of: marker).location
+    precondition(Path.terminalLine(buffer, at: i, directory: base)?.path == expected?.path, line)
+}
+terminal("ls ./sample/hello.txt","hello",nested)
+terminal("sample/hello.txt","sample",nested)
+terminal("./sample/","sample",sub)
+terminal("../보고서\\ 1.txt","보고서",file,base:sub)
+terminal("sample/hello.txt","hello",nil,base:nil)
+terminal("https://host.invalid/sample/hello.txt","hello",nil)
+terminal("sample/missing.txt","sample",nil)
+terminal("cat \(nested.path)","hello",nested)
+terminal("cat \(nested.path)","cat",nil)
+terminal("sample/\nhello.txt","hello",nil)
+precondition(Path.terminalDirectory(root.absoluteString)?.path == root.path)
+precondition(Path.terminalDirectory("file://foreign.invalid/tmp/") == nil)
+print("35 checks passed")

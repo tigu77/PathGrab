@@ -61,8 +61,35 @@ enum Path {
             ? target.url : nil
     }
 
+    static func terminalDirectory(_ document: String?) -> URL? {
+        guard let document, let url = URL(string: document), url.isFileURL,
+              url.path.hasPrefix("/"), !url.path.hasPrefix("//"),
+              url.user == nil, url.port == nil, url.query == nil, url.fragment == nil else { return nil }
+        let host = (url.host ?? "").lowercased()
+        guard host.isEmpty || host == "localhost" || host == ProcessInfo.processInfo.hostName.lowercased()
+        else { return nil }
+        var directory: ObjCBool = false
+        guard FileManager.default.fileExists(atPath: url.path, isDirectory: &directory),
+              directory.boolValue else { return nil }
+        return URL(fileURLWithPath: url.path, isDirectory: true)
+    }
+
+    // Terminal's visual rows may split a single path. Respect actual line breaks.
+    static func terminalLine(_ buffer: String, at offset: Int, directory: URL?) -> URL? {
+        let ns = buffer as NSString
+        guard offset >= 0, offset < ns.length else { return nil }
+        var start = 0, end = 0
+        ns.getLineStart(&start, end: nil, contentsEnd: &end, for: NSRange(location: offset,length: 1))
+        guard offset < end else { return nil }
+        let line = ns.substring(with: NSRange(location: start,length: end-start))
+        return find(line, at: offset-start, relativeTo: directory)
+    }
+
+    private static let relativeStarts = try! NSRegularExpression(
+        pattern: #"(?<![^\s"'(\[={\x60])(?:\.\.?/|[\p{L}\p{N}._+@-]+/)(?!/)"#)
+
     // Accessibility offsets are UTF-16. Only consider paths containing the pointer.
-    static func find(_ line: String, at offset: Int) -> URL? {
+    static func find(_ line: String, at offset: Int, relativeTo directory: URL? = nil) -> URL? {
         let text = line as NSString
         guard offset >= 0, offset < text.length, text.length <= 4096 else { return nil }
         let starts = try! NSRegularExpression(pattern: #"(?<![\p{L}\p{N}._~:/\\-])(?:file:///|~/|/)(?!/)"#)
@@ -70,18 +97,28 @@ enum Path {
         let range = NSRange(location: 0, length: text.length)
         let stops = ends.matches(in: line, range: range).map { $0.range.location }
         var budget = 64
-        for match in starts.matches(in: line, range: range) {
+        var candidates = starts.matches(in: line, range: range)
+        if directory != nil {
+            candidates += relativeStarts.matches(in: line, range: range)
+            candidates.sort { $0.range.location > $1.range.location }
+        }
+        for match in candidates {
             let start = match.range.location
-            if start > offset { break }
-            for end in stops.reversed() where end > offset && end > start + match.range.length {
+            if start > offset { continue }
+            for end in stops.reversed() where end > offset && end >= start + match.range.length {
                 guard budget > 0 else { return nil }
                 budget -= 1
                 var path = text.substring(with: NSRange(location: start, length: end-start))
+                if path == "/" || path == "file:///" { continue }
                 if path.hasPrefix("file:///") {
                     guard let decoded = String(path.dropFirst(7)).removingPercentEncoding else { continue }
                     path = decoded
                 } else {
                     path = (path.replacingOccurrences(of: "\\ ", with: " ") as NSString).expandingTildeInPath
+                }
+                if !path.hasPrefix("/") {
+                    guard let directory else { continue }
+                    path = directory.appendingPathComponent(path).standardizedFileURL.path
                 }
                 guard !path.hasPrefix("//"), !path.contains("\n"), !path.contains("\r"),
                       FileManager.default.fileExists(atPath: path) else { continue }
