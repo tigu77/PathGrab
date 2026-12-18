@@ -43,7 +43,7 @@ jobs:
           $app.WaitForExit()
           $remove = Start-Process "$dir\unins000.exe" '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART' -Wait -PassThru
           if ($remove.ExitCode -ne 0 -or (Test-Path "$dir\PathGrab.exe")) { throw "Uninstall failed" }
-          if (Get-ItemPropertyValue $run PathGrab -ErrorAction SilentlyContinue) { throw "Login entry not removed" }
+          if ((Get-Item $run).GetValueNames() -contains "PathGrab") { throw "Login entry not removed" }
       - uses: actions/upload-artifact@v4
         with:
           name: Windows-Setup

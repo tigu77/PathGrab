@@ -1,7 +1,11 @@
 import Cocoa
 
 final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
-    func menuWillOpen(_ menu: NSMenu) { updateOCRItem() }
+    private let login = LoginItem()
+    func menuWillOpen(_ menu: NSMenu) {
+        login.refresh()
+        updateOCRItem()
+    }
     let status = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
     private lazy var grab = GrabView()
     private lazy var panel: NSPanel = {
@@ -49,6 +53,7 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
             refresh(parent, setting)
         }
         menu.addItem(.separator())
+        login.install(in: menu)
         permission.target = self
         menu.addItem(permission)
         if #available(macOS 15.2, *) {
@@ -154,7 +159,7 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
         if CommandLine.arguments.contains("--check-access") {
             let screen = ScreenText.enabled && CGPreflightScreenCaptureAccess()
             let menuIcon = status.button?.image?.isTemplate == true
-            FileHandle.standardOutput.write(Data("Accessibility: \(allowed), menu icon: \(menuIcon), OCR: \(ScreenText.enabled), screen: \(screen)\n".utf8))
+            FileHandle.standardOutput.write(Data("Accessibility: \(allowed), menu icon: \(menuIcon), login: \(login.item.state == .on), OCR: \(ScreenText.enabled), screen: \(screen)\n".utf8))
         }
     }
     func wake() {
