@@ -4,8 +4,6 @@
 
 **[macOS 13+ · Apple Silicon (.pkg)](https://github.com/tigu77/PathGrab/releases/download/v0.1.9/PathGrab-0.1.9-macOS-arm64.pkg)**　 · 　**[Windows x64 (Setup.exe)](https://github.com/tigu77/PathGrab/releases/download/v0.1.9/PathGrab-0.1.9-Windows-x64-Setup.exe)**
 
-[한국어 사용법](docs/ko.md) · [16 languages](#languages) · [v0.1.9 preview and checksums](https://github.com/tigu77/PathGrab/releases/tag/v0.1.9)
-
 ![PathGrab demo showing the parent folder, copying the full file path and dragging a PDF into a message](docs/media/pathgrab.gif)
 
 *Illustrated macOS demo. Detection depends on the source app’s accessibility support.*
@@ -16,6 +14,8 @@
 
 - **Mac** — Quit any running copy. Run the PKG and open PathGrab from `~/Applications`. Allow PathGrab in System Settings → Privacy & Security → Accessibility. The app is self-signed and the installer is unsigned. Apple has not notarized this preview. macOS may block it.
 - **Windows** — Run Setup and launch PathGrab from Start. The installer includes the .NET runtime and installs for the current user. Windows may warn about the unsigned installer. Only the separate ZIP download requires the [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0).
+
+[v0.1.9 release notes](https://github.com/tigu77/PathGrab/releases/tag/v0.1.9) · [SHA-256 checksums](https://github.com/tigu77/PathGrab/releases/download/v0.1.9/SHA256SUMS.txt)
 
 ### Languages
 
