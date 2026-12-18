@@ -12,6 +12,18 @@ enum Path {
         return .reveal
     }
 
+    // Chromium may expose an entire inline code span without a character range.
+    static func label(_ text: String, offset: Int?) -> URL? {
+        guard text.utf16.count <= 4096 else { return nil }
+        if let offset, let url = find(text, at: offset) { return url }
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines.union(
+            CharacterSet(charactersIn: "\u{200B}\u{FEFF}\u{60}")))
+        guard let url = find(trimmed, at: 0),
+              trimmed == url.path || trimmed == url.absoluteString ||
+              (trimmed as NSString).expandingTildeInPath == url.path else { return nil }
+        return url
+    }
+
     // Accessibility offsets are UTF-16. Only consider paths containing the pointer.
     static func find(_ line: String, at offset: Int) -> URL? {
         let text = line as NSString

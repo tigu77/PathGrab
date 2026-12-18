@@ -63,6 +63,8 @@ final class Controller: NSObject, NSApplicationDelegate {
     let label = NSTextField(labelWithString: "")
     let icon = NSImageView()
     var polling: Timer?
+    var trusted: Bool?
+    let permission = NSMenuItem(title: "손쉬운 사용 권한 설정…", action: #selector(settings), keyEquivalent: "")
     var busy = false
     var last: NSPoint?
     var lastCheck = Date.distantPast
@@ -82,9 +84,8 @@ final class Controller: NSObject, NSApplicationDelegate {
             refresh(parent, setting)
         }
         menu.addItem(.separator())
-        if !AXIsProcessTrusted() {
-            menu.addItem(withTitle: "손쉬운 사용 권한 설정…", action: #selector(settings), keyEquivalent: "").target = self
-        }
+        permission.target = self
+        menu.addItem(permission)
         menu.addItem(withTitle: "PathGrab 종료", action: #selector(quit), keyEquivalent: "q").target = self
         status.menu = menu
         panel.level = .floating
@@ -104,14 +105,34 @@ final class Controller: NSObject, NSApplicationDelegate {
         grab.addSubview(label)
         let options = ["AXTrustedCheckOptionPrompt": true] as CFDictionary
         _ = AXIsProcessTrustedWithOptions(options)
+        checkAccess()
+        // Flags monitors can miss the initial press after a permission change.
+        // Only inspect modifier state while idle. Never read typed characters.
+        let heartbeat = Timer.scheduledTimer(withTimeInterval: 0.18, repeats: true) { [weak self] _ in
+            self?.wake()
+        }
+        heartbeat.tolerance = 0.03
+        Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { [weak self] _ in self?.checkAccess() }
         NSEvent.addGlobalMonitorForEvents(matching: .flagsChanged) { [weak self] _ in self?.wake() }
         NSEvent.addLocalMonitorForEvents(matching: .flagsChanged) { [weak self] event in
             self?.wake()
             return event
         }
     }
+    func checkAccess() {
+        let allowed = AXIsProcessTrusted()
+        guard allowed != trusted else { return }
+        trusted = allowed
+        permission.isHidden = allowed
+        status.button?.title = allowed ? "PathGrab" : "PathGrab ⚠"
+        status.button?.toolTip = allowed ? "PathGrab" : "손쉬운 사용 권한이 필요합니다"
+        if !allowed { panel.orderOut(nil) }
+        if CommandLine.arguments.contains("--check-access") {
+            FileHandle.standardOutput.write(Data("Accessibility: \(allowed)\n".utf8))
+        }
+    }
     func wake() {
-        guard polling == nil, Setting.held else { return }
+        guard trusted == true, polling == nil, Setting.held else { return }
         polling = Timer.scheduledTimer(withTimeInterval: 0.06, repeats: true) { [weak self] _ in self?.tick() }
         tick()
     }

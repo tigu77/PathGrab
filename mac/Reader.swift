@@ -24,19 +24,32 @@ func lookup(_ point: CGPoint) -> URL? {
     AXUIElementCopyElementAtPosition(system, Float(point.x), Float(point.y), &hit)
     var p = point
     guard var element = hit, let pos = AXValueCreate(.cgPoint, &p) else { return nil }
-    for _ in 0..<4 {
+    var pid: pid_t = 0
+    AXUIElementGetPid(element, &pid)
+    if NSRunningApplication(processIdentifier: pid)?.bundleIdentifier == "com.google.Chrome" {
+        let chrome = AXUIElementCreateApplication(pid)
+        AXUIElementSetMessagingTimeout(chrome, 0.15)
+        if (read(chrome, "AXManualAccessibility") as? Bool) != true {
+            AXUIElementSetAttributeValue(chrome, "AXManualAccessibility" as CFString, kCFBooleanTrue)
+        }
+    }
+    for _ in 0..<6 {
         AXUIElementSetMessagingTimeout(element, 0.15)
         if read(element, "AXSubrole") as? String == "AXSecureTextField" { return nil }
-        if let cursor = range(read(element, "AXRangeForPosition", pos)),
+        let cursor = range(read(element, "AXRangeForPosition", pos))
+        if let cursor,
            let line = read(element, "AXLineForIndex", cursor.location as NSNumber),
            let span = read(element, "AXRangeForLine", line),
            let bounds = range(span), bounds.length <= 4096,
-           let s = read(element, "AXStringForRange", span) as? String {
-            return Path.find(s, at: cursor.location - bounds.location)
+           let s = read(element, "AXStringForRange", span) as? String,
+           let url = Path.find(s, at: cursor.location - bounds.location) { return url }
+        let role = read(element, "AXRole") as? String
+        if role == "AXStaticText" || role == "AXLink" || role == "AXCode" {
+            for key in ["AXValue", "AXTitle", "AXDescription"] {
+                guard let s = read(element, key) as? String else { continue }
+                if let url = Path.label(s, offset: cursor?.location) { return url }
+            }
         }
-        if read(element, "AXRole") as? String == "AXStaticText",
-           let s = read(element, "AXValue") as? String,
-           let url = Path.find(s, at: 0), s == url.path || s == url.absoluteString { return url }
         guard let parent = read(element, "AXParent"), CFGetTypeID(parent) == AXUIElementGetTypeID() else { break }
         element = parent as! AXUIElement
     }
