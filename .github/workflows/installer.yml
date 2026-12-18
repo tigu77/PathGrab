@@ -13,12 +13,21 @@ jobs:
       - name: Test soft wraps, hard breaks, popup and clipboard
         timeout-minutes: 4
         run: dotnet run --project tests/windows/PopupTests.csproj -c Release
-      - run: dotnet publish windows -c Release -r win-x64 --self-contained true -p:Version=0.1.10 -p:DebugType=None -o build/win
+      - run: dotnet publish windows -c Release -r win-x64 --self-contained true -p:DebugType=None -o build/win
       - name: Package with Inno Setup
         run: |
           $compiler = Join-Path (Get-Item 'Env:ProgramFiles(x86)').Value 'Inno Setup 6\ISCC.exe'
           if (!(Test-Path $compiler)) { choco install innosetup --yes --no-progress }
+          if ($env:GITHUB_REF -eq 'refs/heads/test/optional-ocr') {
+            (Get-Content packaging/windows.iss -Raw).Replace('lzma2/ultra64','lzma2/fast') | Set-Content packaging/fast.iss
+            New-Item -ItemType Directory build/fast -Force | Out-Null
+            & $compiler /Qp "/O$pwd\build\fast" packaging/fast.iss
+            if ($LASTEXITCODE) { throw "Baseline compression failed" }
+            Write-Host "Fast bytes: $((Get-Item build/fast/*.exe).Length)"
+          }
           & $compiler /Qp packaging/windows.iss
+          if ($LASTEXITCODE) { throw "Compression failed" }
+          Write-Host "Compressed bytes: $((Get-Item dist/*.exe).Length)"
       - name: Verify per-user install, startup and removal
         run: |
           $setup = (Get-Item dist/*.exe).FullName
@@ -28,10 +37,13 @@ jobs:
           $app = Start-Process "$dir\PathGrab.exe" -PassThru
           Start-Sleep 4
           if ($app.HasExited) { throw "Unexpected exit $($app.ExitCode)" }
+          $run = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
+          if ((Get-ItemPropertyValue $run PathGrab) -ne ('"' + $dir + '\PathGrab.exe"')) { throw "Login registration failed" }
           $app.Kill()
           $app.WaitForExit()
           $remove = Start-Process "$dir\unins000.exe" '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART' -Wait -PassThru
           if ($remove.ExitCode -ne 0 -or (Test-Path "$dir\PathGrab.exe")) { throw "Uninstall failed" }
+          if (Get-ItemPropertyValue $run PathGrab -ErrorAction SilentlyContinue) { throw "Login entry not removed" }
       - uses: actions/upload-artifact@v4
         with:
           name: Windows-Setup

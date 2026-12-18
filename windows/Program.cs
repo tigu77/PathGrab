@@ -35,6 +35,7 @@ sealed partial class Grab : Form
         menu.Items.Add("Hold Ctrl to drag or copy a path").Enabled = false;
         menu.Items.Add(moves);
         menu.Items.Add(ocr);
+        menu.Items.Add(Login.CreateItem(menu));
         ocr.CheckedChanged += (_, _) => {
             if (grab != null) { grab.generation++; grab.lastOcr = null; }
             ocr.Text = "Screen text recognition (OCR)";

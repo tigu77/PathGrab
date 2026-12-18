@@ -63,6 +63,7 @@ static class PopupTests
             var file = Path.Combine(longDir.FullName, "분기 보고서.txt");
             File.WriteAllText(file,"Test");
             LookupTests.Check();
+            LoginTests.Check();
             OcrTests.Check();
             WrappedPaths.Check(file);
             popup.CheckPopup(file);

@@ -1,4 +1,4 @@
-#define Version "0.1.10"
+#define Version "0.1.11"
 [Setup]
 AppId=org.pathgrab.desktop
 AppName=PathGrab
@@ -15,7 +15,7 @@ WizardStyle=modern
 SetupIconFile=..\windows\PathGrab.ico
 OutputDir=..\dist
 OutputBaseFilename=PathGrab-{#Version}-Windows-x64-Setup
-Compression=lzma2/fast
+Compression=lzma2/ultra64
 SolidCompression=yes
 UninstallDisplayIcon={app}\PathGrab.exe
 UsePreviousLanguage=yes
@@ -32,3 +32,19 @@ Name: "{autoprograms}\PathGrab"; Filename: "{app}\PathGrab.exe"
 
 [Run]
 Filename: "{app}\PathGrab.exe"; Description: "{cm:LaunchProgram,PathGrab}"; Flags: nowait postinstall skipifsilent
+
+[Code]
+procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
+var
+  Command: String;
+  Key: String;
+begin
+  if CurUninstallStep = usUninstall then begin
+    Key := 'Software\Microsoft\Windows\CurrentVersion\Run';
+    if RegQueryStringValue(HKCU, Key, 'PathGrab', Command) and
+       (CompareText(Command, '"' + ExpandConstant('{app}\PathGrab.exe') + '"') = 0) then begin
+      RegDeleteValue(HKCU, Key, 'PathGrab');
+      RegDeleteValue(HKCU, 'Software\PathGrab', 'LoginInitialized');
+    end;
+  end;
+end;
