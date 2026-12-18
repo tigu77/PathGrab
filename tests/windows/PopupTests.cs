@@ -19,7 +19,9 @@ sealed partial class Grab
             if (shape == null || shape.IsVisible(0, 0) ||
                 shape.IsVisible(surface.Width-1, surface.Height-1) ||
                 !shape.IsVisible(surface.Width/2, surface.Height/2))
-                throw new Exception("Rounded popup or copy button failed");
+                throw new Exception($"Invalid {surface.GetType().Name} {surface.ClientSize} " +
+                    $"TL={shape?.IsVisible(0,0)} BR={shape?.IsVisible(surface.Width-1,surface.Height-1)} " +
+                    $"center={shape?.IsVisible(surface.Width/2,surface.Height/2)}");
         }
         using var bitmap = new Bitmap(Width,Height);
         DrawToBitmap(bitmap, ClientRectangle);

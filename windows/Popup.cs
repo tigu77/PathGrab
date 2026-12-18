@@ -20,13 +20,24 @@ sealed partial class Grab
     bool copied;
     int Px(int units) => LogicalToDeviceUnits(units);
 
-    // Clip the actual HWND, including hit testing, at the current monitor scale.
-    void RoundCorners(Control control, int radius)
+    static GraphicsPath RoundedPath(Rectangle bounds, int radius)
     {
-        if (control.ClientSize.IsEmpty) return;
-        using var shape = new GraphicsPath();
-        shape.AddRoundedRectangle(control.ClientRectangle, new Size(Px(radius), Px(radius)));
-        control.Region = new Region(shape);
+        int d = Math.Min(radius * 2, Math.Min(bounds.Width, bounds.Height));
+        var path = new GraphicsPath();
+        path.AddArc(bounds.Left, bounds.Top, d, d, 180, 90);
+        path.AddArc(bounds.Right-d, bounds.Top, d, d, 270, 90);
+        path.AddArc(bounds.Right-d, bounds.Bottom-d, d, d, 0, 90);
+        path.AddArc(bounds.Left, bounds.Bottom-d, d, d, 90, 90);
+        path.CloseFigure();
+        return path;
+    }
+
+    void ApplyCorners()
+    {
+        using var panelShape = RoundedPath(ClientRectangle, Px(12));
+        using var buttonShape = RoundedPath(copy.ClientRectangle, Px(6));
+        Region = new Region(panelShape);
+        copy.Region = new Region(buttonShape);
     }
 
     void InitPopup()
@@ -47,12 +58,8 @@ sealed partial class Grab
         };
         feedback.Tick += (_, _) => SetFeedback(false);
         Controls.Add(copy);
-        ClientSizeChanged += (_, _) => RoundCorners(this, 12);
-        copy.SizeChanged += (_, _) => RoundCorners(copy, 6);
-        DpiChanged += (_, _) => {
-            RoundCorners(this, 12);
-            RoundCorners(copy, 6);
-        };
+        DpiChanged += (_, _) => ApplyCorners();
+        Shown += (_, _) => ApplyCorners();
         Disposed += (_, _) => {
             feedback.Dispose();
             tip.Dispose();
@@ -123,6 +130,7 @@ sealed partial class Grab
                              TextRenderer.MeasureText(parent,detail).Width + Px(104));
         ClientSize = new Size(Math.Clamp(width, Px(260), Px(420)), Px(60));
         copy.Bounds = new Rectangle(ClientSize.Width-Px(38),Px(29),Px(30),Px(26));
+        ApplyCorners();
         Invalidate();
     }
 
@@ -132,9 +140,7 @@ sealed partial class Grab
                                         TextFormatFlags.VerticalCenter;
         var g = e.Graphics;
         g.SmoothingMode = SmoothingMode.AntiAlias;
-        using var outline = new GraphicsPath();
-        outline.AddRoundedRectangle(new Rectangle(0, 0, ClientSize.Width-1, ClientSize.Height-1),
-                                    new Size(Px(12), Px(12)));
+        using var outline = RoundedPath(new Rectangle(0, 0, ClientSize.Width-1, ClientSize.Height-1), Px(12));
         using var edge = new Pen(Color.FromArgb(60, 79, 96), Px(1));
         g.DrawPath(edge, outline);
         g.DrawIcon(itemIcon ?? Icon ?? SystemIcons.Application, new Rectangle(Px(11),Px(12),Px(36),Px(36)));
