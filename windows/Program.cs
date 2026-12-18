@@ -7,7 +7,7 @@ using System.Windows.Automation;
 using System.Windows.Automation.Text;
 using System.Windows.Forms;
 
-sealed class Grab : Form
+sealed partial class Grab : Form
 {
     readonly Timer timer = new() { Interval = 80 };
     readonly ToolStripMenuItem moves = new("Allow moves") { CheckOnClick = true };
@@ -22,7 +22,7 @@ sealed class Grab : Form
         Application.EnableVisualStyles();
         using var grab = new Grab();
         using var menu = new ContextMenuStrip();
-        menu.Items.Add("Hold Ctrl over a path, then drag").Enabled = false;
+        menu.Items.Add("Hold Ctrl to drag or copy a path").Enabled = false;
         menu.Items.Add(grab.moves);
         menu.Items.Add("Quit", null, (_, _) => Application.Exit());
         using var tray = new NotifyIcon {
@@ -35,7 +35,7 @@ sealed class Grab : Form
         grab.timer.Dispose();
     }
 
-    Grab()
+    internal Grab()
     {
         FormBorderStyle = FormBorderStyle.None;
         ShowInTaskbar = false;
@@ -43,17 +43,12 @@ sealed class Grab : Form
         TopMost = true;
         BackColor = Color.FromArgb(20,36,51);
         ForeColor = Color.White;
-        Size = new Size(292,44);
+        InitPopup();
     }
     protected override bool ShowWithoutActivation => true;
     protected override CreateParams CreateParams {
         get { var cp = base.CreateParams; cp.ExStyle |= 0x08000000; return cp; }
     }
-    protected override void OnPaint(PaintEventArgs e) =>
-        TextRenderer.DrawText(e.Graphics, Path.GetFileName(file), Font, ClientRectangle, ForeColor,
-            TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter |
-            TextFormatFlags.PathEllipsis | TextFormatFlags.NoPrefix);
-
     static string? Lookup(Point point)
     {
         var p = new System.Windows.Point(point.X,point.Y);
@@ -102,14 +97,14 @@ sealed class Grab : Form
 
     async void Tick()
     {
-        if (dragging || down != null) return;
+        if (dragging || down != null || copy.Capture) return;
         if (!ModifierKeys.HasFlag(Keys.Control) || MouseButtons != MouseButtons.None) {
             if (Visible) Hide();
             anchor = null;
             return;
         }
         Point p = Cursor.Position;
-        if (Visible && anchor is Point a && Math.Abs(p.X-a.X)<9 && Math.Abs(p.Y-a.Y)<9) return;
+        if (Visible && Bounds.Contains(p)) return;
         if (Visible) Hide();
         if (busy || (p == anchor && Environment.TickCount64-checkedAt < 600)) return;
         anchor = p;
@@ -120,9 +115,10 @@ sealed class Grab : Form
         finally { busy = false; }
         if (file == null || anchor != p || Cursor.Position != p ||
             !ModifierKeys.HasFlag(Keys.Control) || MouseButtons != MouseButtons.None) return;
+        Configure(file);
         var area = Screen.FromPoint(p).Bounds;
-        Location = new Point(Math.Clamp(p.X-24,area.Left,area.Right-Width),
-                             Math.Clamp(p.Y-Height/2,area.Top,area.Bottom-Height));
+        Location = new Point(Math.Clamp(p.X-Px(29),area.Left,area.Right-Width),
+                             Math.Clamp(p.Y-Px(20),area.Top,area.Bottom-Height));
         Invalidate();
         Show();
     }
@@ -130,7 +126,21 @@ sealed class Grab : Form
         if (e.Button == MouseButtons.Left) down = e.Location;
     }
     protected override void OnMouseCaptureChanged(EventArgs e) { down = null; }
-    protected override void OnMouseUp(MouseEventArgs e) { down = null; }
+    protected override void OnMouseUp(MouseEventArgs e)
+    {
+        var start = down;
+        down = null;
+        if (e.Button != MouseButtons.Left || start is not Point first || file == null ||
+            Math.Abs(e.X-first.X)>=4 || Math.Abs(e.Y-first.Y)>=4) return;
+        Hide();
+        var explorer = new System.Diagnostics.ProcessStartInfo(
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe"));
+        if (File.Exists(file)) explorer.ArgumentList.Add("/select,");
+        else if (!Directory.Exists(file)) return;
+        explorer.ArgumentList.Add(file);
+        try { System.Diagnostics.Process.Start(explorer)?.Dispose(); }
+        catch (System.ComponentModel.Win32Exception) { }
+    }
     protected override void OnMouseMove(MouseEventArgs e)
     {
         if (down is not Point start || file == null || e.Button != MouseButtons.Left ||

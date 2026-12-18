@@ -1,4 +1,4 @@
-#define Version "0.1.6"
+#define Version "0.1.7"
 [Setup]
 AppId=org.pathgrab.desktop
 AppName=PathGrab
