@@ -3,9 +3,20 @@ import Cocoa
 final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
     func menuWillOpen(_ menu: NSMenu) { updateOCRItem() }
     let status = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-    let panel = NSPanel(contentRect: NSRect(x: 0,y: 0,width: 260,height: 60),
+    private lazy var grab = GrabView()
+    private lazy var panel: NSPanel = {
+        let panel = NSPanel(contentRect: NSRect(x: 0,y: 0,width: 260,height: 60),
                         styleMask: [.borderless,.nonactivatingPanel], backing: .buffered, defer: false)
-    let grab = GrabView()
+        panel.level = .floating
+        panel.hidesOnDeactivate = false
+        panel.collectionBehavior = [.canJoinAllSpaces,.fullScreenAuxiliary]
+        panel.backgroundColor = .clear
+        panel.isOpaque = false
+        panel.contentView = grab
+        return panel
+    }()
+    private var activation = Setting.activationFlag
+    private var held: Bool { NSEvent.modifierFlags.contains(activation) }
     var polling: Timer?
     var trusted: Bool?
     let permission = NSMenuItem(title: "손쉬운 사용 권한 설정…", action: #selector(settings), keyEquivalent: "")
@@ -49,12 +60,6 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(withTitle: "PathGrab 종료", action: #selector(quit), keyEquivalent: "q").target = self
         status.menu = menu
         menu.delegate = self
-        panel.level = .floating
-        panel.hidesOnDeactivate = false
-        panel.collectionBehavior = [.canJoinAllSpaces,.fullScreenAuxiliary]
-        panel.backgroundColor = .clear
-        panel.isOpaque = false
-        panel.contentView = grab
         introducePermissions()
         checkAccess()
         // Flags monitors can miss the initial press after a permission change.
@@ -63,7 +68,13 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
             self?.wake()
         }
         heartbeat.tolerance = 0.03
-        Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { [weak self] _ in self?.checkAccess() }
+        let accessTimer = Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { [weak self] timer in
+            guard let self else { return }
+            self.checkAccess()
+            // Check promptly while onboarding. Active lookups also verify trust.
+            if self.trusted == true { timer.fireDate = Date(timeIntervalSinceNow: 12) }
+        }
+        accessTimer.tolerance = 0.3
         NSEvent.addGlobalMonitorForEvents(matching: .flagsChanged) { [weak self] _ in self?.wake() }
         NSEvent.addLocalMonitorForEvents(matching: .flagsChanged) { [weak self] event in
             self?.wake()
@@ -139,7 +150,7 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
         status.button?.title = name + (allowed ? "" : "⚠")
         let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
         status.button?.toolTip = "PathGrab \(version)" + (allowed ? "" : " · 손쉬운 사용 권한이 필요합니다")
-        if !allowed { generation += 1; panel.orderOut(nil) }
+        if !allowed && polling != nil { generation += 1; panel.orderOut(nil) }
         if CommandLine.arguments.contains("--check-access") {
             let screen = ScreenText.enabled && CGPreflightScreenCaptureAccess()
             let menuIcon = status.button?.image?.isTemplate == true
@@ -147,7 +158,9 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
     }
     func wake() {
-        guard trusted == true, polling == nil, Setting.held else { return }
+        guard polling == nil, held else { return }
+        checkAccess()
+        guard trusted == true else { return }
         polling = Timer.scheduledTimer(withTimeInterval: 0.06, repeats: true) { [weak self] _ in self?.tick() }
         tick()
     }
@@ -165,13 +178,14 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
               let parent = sender.parent else { return }
         UserDefaults.standard.set(sender.tag, forKey: setting.rawValue)
         refresh(parent, setting)
-        panel.orderOut(nil)
+        activation = Setting.activationFlag
+        if polling != nil { panel.orderOut(nil) }
         last = nil
     }
     @objc func quit() { NSApp.terminate(nil) }
     func tick() {
         if grab.dragging || grab.origin != nil || grab.copyButton.trackingClick { return }
-        let held = Setting.held
+        let held = self.held
         if !held || NSEvent.pressedMouseButtons != 0 {
             generation += 1
             lastOCR = nil
@@ -199,7 +213,7 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
                              width:display.width, height:display.height)
         let valid = {
             self.generation == ticket && self.trusted == true && self.last == p &&
-                NSEvent.mouseLocation == p && Setting.held && NSEvent.pressedMouseButtons == 0
+                NSEvent.mouseLocation == p && self.held && NSEvent.pressedMouseButtons == 0
         }
         let finish: (URL?) -> Void = { file in
             guard let file, valid(), !self.panel.isVisible else {return}

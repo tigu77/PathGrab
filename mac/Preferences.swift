@@ -22,9 +22,9 @@ enum Setting: String, CaseIterable {
         return choices.indices.contains(index) ? index : 0
     }
     var current: String { choices[selected] }
-    static var held: Bool {
+    static var activationFlag: NSEvent.ModifierFlags {
         let flags: [NSEvent.ModifierFlags] = [.option, .command, .shift]
-        return NSEvent.modifierFlags.contains(flags[activation.selected])
+        return flags[activation.selected]
     }
     static var operation: NSDragOperation { drag.selected == 1 ? .move : .copy }
 }
