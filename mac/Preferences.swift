@@ -5,16 +5,16 @@ enum Setting: String, CaseIterable {
 
     var title: String {
         switch self {
-        case .activation: return "활성화 키"
-        case .click: return "클릭"
-        case .drag: return "드래그"
+        case .activation: return UI.activation
+        case .click: return UI.click
+        case .drag: return UI.drag
         }
     }
     var choices: [String] {
         switch self {
         case .activation: return ["⌥ Option", "⌘ Command", "⇧ Shift"]
-        case .click: return ["Finder에서 보기", "바로 열기", "경로 복사"]
-        case .drag: return ["복사", "이동"]
+        case .click: return [UI.reveal, UI.open, UI.copyPath]
+        case .drag: return [UI.copy, UI.move]
         }
     }
     var selected: Int {

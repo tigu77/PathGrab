@@ -41,7 +41,7 @@ final class GrabView: NSView, NSDraggingSource {
         copyButton.layer?.backgroundColor = NSColor.white.withAlphaComponent(0.11).cgColor
         copyButton.target = self
         copyButton.action = #selector(copyPath)
-        copyButton.setAccessibilityLabel("파일명 포함 전체 경로 복사")
+        copyButton.setAccessibilityLabel(UI.full)
         addSubview(icon)
         addSubview(label)
         addSubview(folder)
@@ -53,7 +53,7 @@ final class GrabView: NSView, NSDraggingSource {
         file = url
         feedback?.invalidate()
         showCopyState(false)
-        label.stringValue = (moving ? "이동  ·  " : "") + url.lastPathComponent
+        label.stringValue = (moving ? UI.moving : "") + url.lastPathComponent
         let parent = url.deletingLastPathComponent().path
         folder.stringValue = (parent as NSString).abbreviatingWithTildeInPath
         folder.toolTip = parent
@@ -68,7 +68,7 @@ final class GrabView: NSView, NSDraggingSource {
     }
 
     private func showCopyState(_ done: Bool) {
-        let title = done ? "복사됨" : "파일명 포함 전체 경로 복사"
+        let title = done ? UI.copied : UI.full
         copyButton.toolTip = title
         copyButton.image = NSImage(systemSymbolName: done ? "checkmark" : "doc.on.doc",
                                    accessibilityDescription: title)

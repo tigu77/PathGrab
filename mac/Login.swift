@@ -2,7 +2,7 @@ import Cocoa
 import ServiceManagement
 
 final class LoginItem: NSObject {
-    let item = NSMenuItem(title: "로그인 시 자동 실행", action: nil, keyEquivalent: "")
+    let item = NSMenuItem(title: UI.login, action: nil, keyEquivalent: "")
     private let service = SMAppService.mainApp
 
     func install(in menu: NSMenu) {
@@ -25,7 +25,7 @@ final class LoginItem: NSObject {
             FileHandle.standardOutput.write(Data("Login service: \(status.rawValue)\n".utf8))
         }
         item.state = status == .enabled ? .on : .off
-        item.title = status == .requiresApproval ? "로그인 시 자동 실행 (시스템 설정에서 허용…)" : "로그인 시 자동 실행"
+        item.title = status == .requiresApproval ? UI.approve : UI.login
     }
 
     @objc private func toggle() {
@@ -48,10 +48,10 @@ final class LoginItem: NSObject {
                 return
             }
             let alert = NSAlert()
-            alert.messageText = "로그인 시 자동 실행 설정을 변경할 수 없습니다"
+            alert.messageText = UI.loginError
             alert.informativeText = error.localizedDescription
-            alert.addButton(withTitle: "확인")
-            alert.addButton(withTitle: "로그인 항목 열기")
+            alert.addButton(withTitle: UI.ok)
+            alert.addButton(withTitle: UI.items)
             if alert.runModal() == .alertSecondButtonReturn {
                 SMAppService.openSystemSettingsLoginItems()
             }

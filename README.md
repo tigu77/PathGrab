@@ -12,6 +12,8 @@
 
 ### Install
 
+In 0.1.12, the app and Windows installer use Korean when the OS display language is Korean and English otherwise. Windows Setup skips the language picker.
+
 - **Mac** — Quit any running copy. Run the PKG and open PathGrab from `~/Applications`. Allow PathGrab in System Settings → Privacy & Security → Accessibility. The app is self-signed and the installer is unsigned. Apple has not notarized this preview. macOS may block it.
 - **Windows** — Run Setup and launch PathGrab from Start. The installer includes the .NET runtime and installs for the current user. Windows may warn about the unsigned installer.
 
@@ -65,11 +67,11 @@ Hover over any visible part of a long path that wraps across lines. PathGrab rea
 
 ### Start at login
 
-PathGrab registers for the current user on first launch. Clear **로그인 시 자동 실행** in the Mac menu bar or **Start at login** in the Windows tray to turn it off. Your choice survives updates. If macOS asks for approval, use System Settings → General → Login Items.
+PathGrab registers for the current user on first launch. Clear **Start at login** in the Mac menu bar or Windows tray to turn it off. Your choice survives updates. If macOS asks for approval, use System Settings → General → Login Items.
 
 ### Optional OCR
 
-OCR starts **on** and remembers your choice. Turn it off in the Mac menu bar (화면 문자 인식) or the Windows tray (Screen text recognition).
+OCR starts **on** and remembers your choice. Turn it off in the Mac menu bar or Windows tray under **Screen text recognition (OCR)**.
 
 - Hold the activation key still over a path. If normal lookup fails and the pointer pauses, PathGrab reads a narrow strip around the pointer once. Release and press the key again to retry.
 - On Mac, Accessibility lets PathGrab read text under the pointer. On macOS 15.2 or later the first launch also explains Screen Recording for local OCR. You can skip it and still use normal lookup. On Windows, the built-in OCR engine and a supported recognition language must be available.

@@ -1,5 +1,13 @@
 import Cocoa
 
+precondition(UI.usesKorean(["ko-KR", "en"]))
+precondition(!UI.usesKorean(["ja-JP", "ko-KR"]))
+precondition(!UI.usesKorean(["en-KR"]))
+precondition(!UI.usesKorean([]))
+let korean = CommandLine.arguments.contains("--expect-ko")
+precondition(Setting.activation.title == (korean ? "활성화 키" : "Activation key"))
+precondition(UI.login == (korean ? "로그인 시 자동 실행" : "Start at login"))
+precondition(UI.optional.hasPrefix(korean ? "화면 기록" : "Screen Recording"))
 let app = NSApplication.shared
 let panel = NSPanel(contentRect: NSRect(x: 0, y: 0, width: 260, height: 60),
                     styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
@@ -26,11 +34,11 @@ for (index, path) in examples.enumerated() {
     precondition(view.bounds.contains(b.frame) && view.hitTest(center) === b)
     precondition(view.hitTest(NSPoint(x: 29, y: 40)) === view)
     precondition(view.hitTest(NSPoint(x: 90, y: 18)) === view)
-    precondition(b.image != nil && b.toolTip?.contains("전체") == true)
+    precondition(b.image != nil && b.toolTip == (korean ? "파일명 포함 전체 경로 복사" : "Copy full path including filename"))
     b.performClick(nil)
-    precondition(board.string(forType: .string) == url.path && b.toolTip == "복사됨")
+    precondition(board.string(forType: .string) == url.path && b.toolTip == (korean ? "복사됨" : "Copied"))
     print("Example", index+1, "OK", size)
 }
 RunLoop.current.run(until: Date().addingTimeInterval(1.2))
-precondition(view.copyButton.toolTip?.contains("전체") == true)
+precondition(view.copyButton.toolTip == (korean ? "파일명 포함 전체 경로 복사" : "Copy full path including filename"))
 print("Feedback reset OK")

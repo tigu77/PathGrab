@@ -23,8 +23,8 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var held: Bool { NSEvent.modifierFlags.contains(activation) }
     var polling: Timer?
     var trusted: Bool?
-    let permission = NSMenuItem(title: "손쉬운 사용 권한 설정…", action: #selector(settings), keyEquivalent: "")
-    let ocrItem = NSMenuItem(title: "화면 문자 인식 (OCR)", action: #selector(toggleOCR), keyEquivalent: "")
+    let permission = NSMenuItem(title: UI.access, action: #selector(settings), keyEquivalent: "")
+    let ocrItem = NSMenuItem(title: UI.ocr, action: #selector(toggleOCR), keyEquivalent: "")
     var recognizing = false
     var lastOCR: NSPoint?
     var generation = 0
@@ -58,11 +58,11 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(permission)
         if #available(macOS 15.2, *) {
             ocrItem.target = self
-            ocrItem.toolTip = "일반 인식 실패 시에만 포인터 주변을 캡처합니다. 이미지는 이 Mac에서만 처리하며 저장하거나 전송하지 않습니다."
+            ocrItem.toolTip = UI.ocrTip
             menu.addItem(ocrItem)
             updateOCRItem()
         }
-        menu.addItem(withTitle: "PathGrab 종료", action: #selector(quit), keyEquivalent: "q").target = self
+        menu.addItem(withTitle: UI.quit, action: #selector(quit), keyEquivalent: "q").target = self
         status.menu = menu
         menu.delegate = self
         introducePermissions()
@@ -99,15 +99,15 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
 
         let alert = NSAlert()
-        alert.messageText = "PathGrab이 권한을 요청하는 이유"
-        var details = ["손쉬운 사용 · 필수\n활성화 키를 누르면 포인터 아래의 글자를 읽어 실제 파일이나 폴더를 찾습니다."]
+        alert.messageText = UI.why
+        var details = [UI.required]
         if ScreenText.enabled {
-            details.append("화면 기록 · 선택\n일반 방식으로 경로를 찾지 못할 때만 포인터 주변의 좁은 영역을 캡처해 글자를 읽습니다(OCR).")
-            details.append("이미지는 이 Mac의 메모리에서만 처리합니다. 화면이나 소리를 녹화하거나, 이미지를 저장하거나 전송하지 않습니다.")
+            details.append(UI.optional)
+            details.append(UI.privacy)
         }
         alert.informativeText = details.joined(separator: "\n\n")
-        alert.addButton(withTitle: "권한 설정 계속")
-        if ScreenText.enabled { alert.addButton(withTitle: "OCR 없이 계속") }
+        alert.addButton(withTitle: UI.proceed)
+        if ScreenText.enabled { alert.addButton(withTitle: UI.skip) }
         NSApp.activate(ignoringOtherApps: true)
         if alert.runModal() == .alertSecondButtonReturn {
             defaults.set(false, forKey: ScreenText.key)
@@ -132,7 +132,7 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
     func updateOCRItem() {
         ocrItem.state = ScreenText.enabled ? .on : .off
         ocrItem.title = ScreenText.enabled && !CGPreflightScreenCaptureAccess()
-            ? "화면 문자 인식 (권한 필요)" : "화면 문자 인식 (OCR)"
+            ? UI.needsOCR : UI.ocr
     }
     @objc func toggleOCR() {
         generation += 1
@@ -154,12 +154,12 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let name = status.button?.image == nil ? "PathGrab" : ""
         status.button?.title = name + (allowed ? "" : "⚠")
         let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
-        status.button?.toolTip = "PathGrab \(version)" + (allowed ? "" : " · 손쉬운 사용 권한이 필요합니다")
+        status.button?.toolTip = "PathGrab \(version)" + (allowed ? "" : UI.needsAccess)
         if !allowed && polling != nil { generation += 1; panel.orderOut(nil) }
         if CommandLine.arguments.contains("--check-access") {
             let screen = ScreenText.enabled && CGPreflightScreenCaptureAccess()
             let menuIcon = status.button?.image?.isTemplate == true
-            FileHandle.standardOutput.write(Data("Accessibility: \(allowed), menu icon: \(menuIcon), login: \(login.item.state == .on), OCR: \(ScreenText.enabled), screen: \(screen)\n".utf8))
+            FileHandle.standardOutput.write(Data("Menu: \(login.item.title), Accessibility: \(allowed), menu icon: \(menuIcon), login: \(login.item.state == .on), OCR: \(ScreenText.enabled), screen: \(screen)\n".utf8))
         }
     }
     func wake() {

@@ -7,7 +7,7 @@ jobs:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
-      - run: make mac test
+      - run: make mac test test-ui
   windows:
     runs-on: windows-latest
     steps:
