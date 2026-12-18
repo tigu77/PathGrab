@@ -63,6 +63,10 @@ Hover over any visible part of a long path that wraps across lines. PathGrab rea
 
 **Does PathGrab read the clipboard or take screenshots?** There is no clipboard watcher. The 0.1.11 test build uses accessibility first and may capture a small area for local OCR only when lookup fails.
 
+### Start at login · 0.1.11 test build
+
+PathGrab registers for the current user on first launch. Clear **로그인 시 자동 실행** in the Mac menu bar or **Start at login** in the Windows tray to turn it off. Your choice survives updates. If macOS asks for approval, use System Settings → General → Login Items. On Windows, turn this off before moving a portable copy, then turn it back on from the new location.
+
 ### Optional OCR · 0.1.11 test build
 
 OCR starts **on** and remembers your choice. Turn it off in the Mac menu bar (화면 문자 인식) or the Windows tray (Screen text recognition). The v0.1.10 downloads above do not include this feature.
