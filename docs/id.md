@@ -4,7 +4,11 @@
 
 Seret berkas dan folder langsung dari jalur yang tertulis di dalam teks.
 
-1. Di Mac, izinkan PathGrab di Pengaturan Sistem → Privasi & Keamanan → Aksesibilitas. Di Windows, instal .NET 10 Desktop Runtime dan jalankan PathGrab.exe.
+**[macOS 13+ · Apple Silicon (.pkg)](https://github.com/tigu77/PathGrab/releases/download/v0.1.6/PathGrab-0.1.6-macOS-arm64.pkg)**　 · 　**[Windows x64 (Setup.exe)](https://github.com/tigu77/PathGrab/releases/download/v0.1.6/PathGrab-0.1.6-Windows-x64-Setup.exe)**
+
+![PathGrab demo showing a PDF dragged from a file path in terminal output into a message attachment field](media/pathgrab.gif)
+
+1. Di Mac, izinkan PathGrab di Pengaturan Sistem → Privasi & Keamanan → Aksesibilitas. Di Windows, jalankan Setup.exe yang sudah menyertakan .NET.
 2. Arahkan penunjuk ke jalur yang ada lalu tahan ⌥ di Mac atau Ctrl di Windows. Periksa namanya dan seret ke folder atau area lampiran.
 3. Di menu Mac, pilih tombol, tindakan klik, serta opsi salin atau pindah. Secara bawaan, klik menampilkan item di Finder. Di Windows, aktifkan Allow moves di area notifikasi dan lepaskan Ctrl setelah mulai menyeret untuk mengizinkan pemindahan.
 

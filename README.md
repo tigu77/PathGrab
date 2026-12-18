@@ -1,12 +1,23 @@
 # PathGrab
 
-Drag a file straight from its path in text. Move the pointer over a path, hold a key and drag the filename that appears.
+**Drag and drop files directly from paths in text.** PathGrab is an open-source menu bar app for macOS and system tray utility for Windows. Hover over a local file or folder path in a chat, browser or terminal, hold **⌥ Option** on Mac or **Ctrl** on Windows, then drag the file to a folder, email or upload field.
+
+**[macOS 13+ · Apple Silicon (.pkg)](https://github.com/tigu77/PathGrab/releases/download/v0.1.6/PathGrab-0.1.6-macOS-arm64.pkg)**　 · 　**[Windows x64 (Setup.exe)](https://github.com/tigu77/PathGrab/releases/download/v0.1.6/PathGrab-0.1.6-Windows-x64-Setup.exe)**
+
+[한국어 사용법](docs/ko.md) · [16 languages](#languages) · [v0.1.6 preview and checksums](https://github.com/tigu77/PathGrab/releases/tag/v0.1.6)
+
+![PathGrab demo showing a PDF dragged from a file path in terminal output into a message attachment field](docs/media/pathgrab.gif)
+
+*Illustrated macOS demo. Detection depends on the source app’s accessibility support.*
+
+### Install
+
+- **Mac** — Quit any running copy. Run the PKG and open PathGrab from `~/Applications`. Allow PathGrab in System Settings → Privacy & Security → Accessibility. The app is self-signed and the installer is unsigned. Apple has not notarized this preview. macOS may block it.
+- **Windows** — Run Setup and launch PathGrab from Start. The installer includes the .NET runtime and installs for the current user. Windows may warn about the unsigned installer. Only the separate ZIP download requires the [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0).
 
 ### Languages
 
 [English](README.md) · [한국어](docs/ko.md) · [日本語](docs/ja.md) · [简体中文](docs/zh-CN.md) · [繁體中文](docs/zh-TW.md) · [Español](docs/es.md) · [Français](docs/fr.md) · [Deutsch](docs/de.md) · [Português (Brasil)](docs/pt-BR.md) · [Italiano](docs/it.md) · [Русский](docs/ru.md) · [हिन्दी](docs/hi.md) · [العربية](docs/ar.md) · [Bahasa Indonesia](docs/id.md) · [Tiếng Việt](docs/vi.md) · [Türkçe](docs/tr.md)
-
-**0.1.6 · Experimental** — macOS and Windows. System-wide activation, with text recognition limited by each app's accessibility support. No plug-ins, clipboard watcher, screenshots, history or analytics.
 
 | Platform | Hold while hovering | Example |
 | --- | --- | --- |
@@ -17,7 +28,13 @@ By default on macOS, Option-click the preview to open a folder or reveal a file 
 
 ### Quick start
 
-Run PathGrab from the menu bar or system tray. On macOS, grant Accessibility access. If ⚠ persists after an update, remove the old Accessibility entry and add the installed app again. On Windows, install the [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0) and keep the extracted files together.
+**How do I attach a file when I only have its path?** If a terminal prints `~/Downloads/report.pdf`, hover over the path, hold Option and drag the preview to an attachment field. The receiving app must support file drops.
+
+**Does PathGrab read the clipboard or take screenshots?** No. It requests accessible text under the pointer while the activation key is held. There is no clipboard watcher, screenshot capture, analytics or path history.
+
+**Why is there no preview?** Check that the path exists locally and the source app exposes its text. On macOS, if ⚠ persists after an update, remove the old Accessibility entry and add the installed app again.
+
+### Copy or move
 
 Hold the key over a path, wait for the filename, then drag from that spot to a folder or attachment field. On macOS choose your activation key (Option, Command or Shift), click action (Finder, open or copy path) and drag operation (copy or move) from the menu bar. Choices persist across launches. Move requests can relocate the original. On Windows keep holding for copy. To permit moves, enable **Allow moves** in the menu and release the key after dragging starts. The destination determines the final operation. Check the filename before dropping. Use disposable files when testing.
 

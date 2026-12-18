@@ -4,7 +4,11 @@
 
 テキストに書かれたパスから、ファイルやフォルダを直接ドラッグできます。
 
-1. Mac では「システム設定」→「プライバシーとセキュリティ」→「アクセシビリティ」で PathGrab を許可します。Windows では .NET 10 Desktop Runtime をインストールし、PathGrab.exe を起動します。
+**[macOS 13+ · Apple Silicon (.pkg)](https://github.com/tigu77/PathGrab/releases/download/v0.1.6/PathGrab-0.1.6-macOS-arm64.pkg)**　 · 　**[Windows x64 (Setup.exe)](https://github.com/tigu77/PathGrab/releases/download/v0.1.6/PathGrab-0.1.6-Windows-x64-Setup.exe)**
+
+![PathGrab demo showing a PDF dragged from a file path in terminal output into a message attachment field](media/pathgrab.gif)
+
+1. Mac では「システム設定」→「プライバシーとセキュリティ」→「アクセシビリティ」で PathGrab を許可します。 Windows では .NET 同梱の Setup.exe を実行します。
 2. 実在するパスにポインタを合わせ、Mac では ⌥、Windows では Ctrl を押し続けます。名前を確認し、フォルダや添付欄にドラッグします。
 3. Mac のメニューでキー、クリック時の動作、コピーまたは移動を設定できます。既定ではクリックすると Finder に表示されます。Windows で移動を許可するには、トレイで Allow moves を有効にしてドラッグ開始後に Ctrl を離します。
 

@@ -4,7 +4,11 @@
 
 اسحب الملفات والمجلدات مباشرة من مساراتها المكتوبة في النص.
 
-1. على Mac، اسمح لتطبيق PathGrab بالوصول من إعدادات النظام ← الخصوصية والأمان ← تسهيلات الاستخدام. على Windows، ثبّت ‎.NET 10 Desktop Runtime وشغّل PathGrab.exe.
+**[macOS 13+ · Apple Silicon (.pkg)](https://github.com/tigu77/PathGrab/releases/download/v0.1.6/PathGrab-0.1.6-macOS-arm64.pkg)**　 · 　**[Windows x64 (Setup.exe)](https://github.com/tigu77/PathGrab/releases/download/v0.1.6/PathGrab-0.1.6-Windows-x64-Setup.exe)**
+
+![PathGrab demo showing a PDF dragged from a file path in terminal output into a message attachment field](media/pathgrab.gif)
+
+1. على Mac، اسمح لتطبيق PathGrab بالوصول من إعدادات النظام ← الخصوصية والأمان ← تسهيلات الاستخدام. على Windows شغّل Setup.exe المتضمن بيئة .NET.
 2. ضع المؤشر فوق مسار موجود واضغط باستمرار على ⌥ في Mac أو Ctrl في Windows. تحقّق من الاسم ثم اسحب العنصر إلى مجلد أو إلى منطقة المرفقات.
 3. في قائمة Mac يمكنك اختيار المفتاح وإجراء النقر والنسخ أو النقل. يعرض النقر العنصر في Finder افتراضيًا. للسماح بالنقل في Windows، فعّل Allow moves من منطقة الإعلام ثم اترك Ctrl بعد بدء السحب.
 

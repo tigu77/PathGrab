@@ -4,7 +4,11 @@
 
 从文本中的路径直接拖动文件或文件夹。
 
-1. 在 Mac 的“系统设置 → 隐私与安全性 → 辅助功能”中允许 PathGrab。Windows 用户请安装 .NET 10 Desktop Runtime 并运行 PathGrab.exe。
+**[macOS 13+ · Apple Silicon (.pkg)](https://github.com/tigu77/PathGrab/releases/download/v0.1.6/PathGrab-0.1.6-macOS-arm64.pkg)**　 · 　**[Windows x64 (Setup.exe)](https://github.com/tigu77/PathGrab/releases/download/v0.1.6/PathGrab-0.1.6-Windows-x64-Setup.exe)**
+
+![PathGrab demo showing a PDF dragged from a file path in terminal output into a message attachment field](media/pathgrab.gif)
+
+1. 在 Mac 的“系统设置 → 隐私与安全性 → 辅助功能”中允许 PathGrab。 Windows 用户请运行已包含 .NET 的 Setup.exe。
 2. 将指针放在现有路径上，在 Mac 上按住 ⌥，在 Windows 上按住 Ctrl。确认名称后，拖到文件夹或附件区域。
 3. Mac 菜单可设置激活键、点击操作以及复制或移动。默认点击会在访达中显示项目。Windows 用户可在托盘菜单中启用 Allow moves，开始拖动后松开 Ctrl。
 

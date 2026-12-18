@@ -4,7 +4,11 @@
 
 टेक्स्ट में लिखे पथ से सीधे फ़ाइल या फ़ोल्डर खींचें।
 
-1. Mac पर System Settings → Privacy & Security → Accessibility में PathGrab को अनुमति दें। Windows पर .NET 10 Desktop Runtime इंस्टॉल करें और PathGrab.exe चलाएँ।
+**[macOS 13+ · Apple Silicon (.pkg)](https://github.com/tigu77/PathGrab/releases/download/v0.1.6/PathGrab-0.1.6-macOS-arm64.pkg)**　 · 　**[Windows x64 (Setup.exe)](https://github.com/tigu77/PathGrab/releases/download/v0.1.6/PathGrab-0.1.6-Windows-x64-Setup.exe)**
+
+![PathGrab demo showing a PDF dragged from a file path in terminal output into a message attachment field](media/pathgrab.gif)
+
+1. Mac पर System Settings → Privacy & Security → Accessibility में PathGrab को अनुमति दें। Windows पर Setup.exe चलाएँ। इसमें .NET शामिल है।
 2. किसी मौजूदा पथ पर पॉइंटर रखें और Mac पर ⌥ या Windows पर Ctrl दबाए रखें। नाम जाँचें और फ़ाइल को किसी फ़ोल्डर या अटैचमेंट क्षेत्र में खींचें।
 3. Mac के मेनू में कुंजी, क्लिक की क्रिया और कॉपी या स्थानांतरण का विकल्प चुनें। सामान्य रूप से क्लिक करने पर फ़ाइल Finder में दिखती है। Windows पर स्थानांतरण के लिए ट्रे में Allow moves चालू करें और खींचना शुरू करने के बाद Ctrl छोड़ें।
 

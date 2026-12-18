@@ -4,7 +4,11 @@
 
 Dosya ve klasörleri metindeki yollarından doğrudan sürükleyin.
 
-1. Mac’te Sistem Ayarları → Gizlilik ve Güvenlik → Erişilebilirlik bölümünde PathGrab’e izin verin. Windows’ta .NET 10 Desktop Runtime yükleyip PathGrab.exe dosyasını çalıştırın.
+**[macOS 13+ · Apple Silicon (.pkg)](https://github.com/tigu77/PathGrab/releases/download/v0.1.6/PathGrab-0.1.6-macOS-arm64.pkg)**　 · 　**[Windows x64 (Setup.exe)](https://github.com/tigu77/PathGrab/releases/download/v0.1.6/PathGrab-0.1.6-Windows-x64-Setup.exe)**
+
+![PathGrab demo showing a PDF dragged from a file path in terminal output into a message attachment field](media/pathgrab.gif)
+
+1. Mac’te Sistem Ayarları → Gizlilik ve Güvenlik → Erişilebilirlik bölümünde PathGrab’e izin verin. Windows’ta .NET içeren Setup.exe dosyasını çalıştırın.
 2. İşaretçiyi mevcut bir yolun üzerine getirin ve Mac’te ⌥, Windows’ta Ctrl tuşunu basılı tutun. Adı kontrol edin ve öğeyi bir klasöre veya ek alanına sürükleyin.
 3. Mac menüsünden tuşu, tıklama eylemini ve kopyalama veya taşıma seçeneğini belirleyin. Tıklama varsayılan olarak öğeyi Finder’da gösterir. Windows’ta taşımaya izin vermek için sistem tepsisinden Allow moves seçeneğini açın ve sürüklemeye başladıktan sonra Ctrl tuşunu bırakın.
 

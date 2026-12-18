@@ -4,7 +4,11 @@
 
 Ziehe Dateien und Ordner direkt aus einem Pfad im Text.
 
-1. Erlaube PathGrab auf dem Mac unter Systemeinstellungen → Datenschutz & Sicherheit → Bedienungshilfen den Zugriff. Installiere unter Windows die .NET 10 Desktop Runtime und starte PathGrab.exe.
+**[macOS 13+ · Apple Silicon (.pkg)](https://github.com/tigu77/PathGrab/releases/download/v0.1.6/PathGrab-0.1.6-macOS-arm64.pkg)**　 · 　**[Windows x64 (Setup.exe)](https://github.com/tigu77/PathGrab/releases/download/v0.1.6/PathGrab-0.1.6-Windows-x64-Setup.exe)**
+
+![PathGrab demo showing a PDF dragged from a file path in terminal output into a message attachment field](media/pathgrab.gif)
+
+1. Erlaube PathGrab auf dem Mac unter Systemeinstellungen → Datenschutz & Sicherheit → Bedienungshilfen den Zugriff. Unter Windows enthält Setup.exe bereits die .NET-Laufzeit.
 2. Zeige auf einen vorhandenen Pfad und halte auf dem Mac ⌥ oder unter Windows Strg gedrückt. Prüfe den Namen und ziehe das Objekt in einen Ordner oder in den Anhangbereich.
 3. Im Mac-Menü kannst du Taste, Klickaktion und Kopieren oder Verschieben wählen. Ein Klick zeigt das Objekt standardmäßig im Finder. Aktiviere unter Windows im Infobereich Allow moves und lasse Strg nach Beginn des Ziehens los, um Verschieben zuzulassen.
 

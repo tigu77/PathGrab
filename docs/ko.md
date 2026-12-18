@@ -4,7 +4,11 @@
 
 텍스트로 적힌 경로에서 파일이나 폴더를 바로 끌어 놓습니다.
 
-1. Mac에서는 시스템 설정 → 개인정보 보호 및 보안 → 손쉬운 사용에서 PathGrab을 허용합니다. Windows에서는 .NET 10 Desktop Runtime을 설치하고 PathGrab.exe를 실행합니다.
+**[macOS 13+ · Apple Silicon (.pkg)](https://github.com/tigu77/PathGrab/releases/download/v0.1.6/PathGrab-0.1.6-macOS-arm64.pkg)**　 · 　**[Windows x64 (Setup.exe)](https://github.com/tigu77/PathGrab/releases/download/v0.1.6/PathGrab-0.1.6-Windows-x64-Setup.exe)**
+
+![PathGrab demo showing a PDF dragged from a file path in terminal output into a message attachment field](media/pathgrab.gif)
+
+1. Mac에서는 PKG를 실행하고 사용자 응용 프로그램 폴더에서 PathGrab을 엽니다. 시스템 설정 → 개인정보 보호 및 보안 → 손쉬운 사용에서 허용하세요. Windows에서는 Setup.exe를 실행하면 .NET도 함께 설치됩니다. 두 설치 파일 모두 배포용 서명이 없어 실행이 차단될 수 있습니다.
 2. 실제로 존재하는 경로에 포인터를 놓고 Mac은 ⌥, Windows는 Ctrl을 누릅니다. 이름이 뜨면 확인하고 폴더나 첨부 영역으로 끌어 놓으세요.
 3. Mac 메뉴에서 활성화 키와 클릭 동작, 복사 또는 이동을 선택합니다. 클릭하면 기본적으로 Finder에서 위치가 열립니다. 이동 설정은 재시작 후에도 유지됩니다. Windows는 트레이에서 Allow moves를 켜고 드래그 시작 후 Ctrl을 놓으면 이동을 허용합니다.
 

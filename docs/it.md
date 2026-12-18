@@ -4,7 +4,11 @@
 
 Trascina file e cartelle direttamente dal percorso scritto nel testo.
 
-1. Sul Mac autorizza PathGrab in Impostazioni di Sistema → Privacy e sicurezza → Accessibilità. Su Windows installa .NET 10 Desktop Runtime e avvia PathGrab.exe.
+**[macOS 13+ · Apple Silicon (.pkg)](https://github.com/tigu77/PathGrab/releases/download/v0.1.6/PathGrab-0.1.6-macOS-arm64.pkg)**　 · 　**[Windows x64 (Setup.exe)](https://github.com/tigu77/PathGrab/releases/download/v0.1.6/PathGrab-0.1.6-Windows-x64-Setup.exe)**
+
+![PathGrab demo showing a PDF dragged from a file path in terminal output into a message attachment field](media/pathgrab.gif)
+
+1. Sul Mac autorizza PathGrab in Impostazioni di Sistema → Privacy e sicurezza → Accessibilità. Su Windows esegui Setup.exe, che include .NET.
 2. Porta il puntatore su un percorso esistente e tieni premuto ⌥ sul Mac o Ctrl su Windows. Controlla il nome e trascina l’elemento in una cartella o nell’area degli allegati.
 3. Sul Mac scegli il tasto, l’azione del clic e se copiare o spostare. Per impostazione predefinita il clic mostra l’elemento nel Finder. Su Windows attiva Allow moves nell’area di notifica e rilascia Ctrl dopo aver iniziato a trascinare per consentire lo spostamento.
 

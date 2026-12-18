@@ -4,7 +4,11 @@
 
 Kéo tệp và thư mục trực tiếp từ đường dẫn trong văn bản.
 
-1. Trên Mac, cấp quyền cho PathGrab trong Cài đặt hệ thống → Quyền riêng tư & Bảo mật → Trợ năng. Trên Windows, cài .NET 10 Desktop Runtime và chạy PathGrab.exe.
+**[macOS 13+ · Apple Silicon (.pkg)](https://github.com/tigu77/PathGrab/releases/download/v0.1.6/PathGrab-0.1.6-macOS-arm64.pkg)**　 · 　**[Windows x64 (Setup.exe)](https://github.com/tigu77/PathGrab/releases/download/v0.1.6/PathGrab-0.1.6-Windows-x64-Setup.exe)**
+
+![PathGrab demo showing a PDF dragged from a file path in terminal output into a message attachment field](media/pathgrab.gif)
+
+1. Trên Mac, cấp quyền cho PathGrab trong Cài đặt hệ thống → Quyền riêng tư & Bảo mật → Trợ năng. Trên Windows, chạy Setup.exe đã tích hợp .NET.
 2. Đặt con trỏ lên đường dẫn có thật và giữ ⌥ trên Mac hoặc Ctrl trên Windows. Kiểm tra tên rồi kéo mục đó vào thư mục hoặc vùng đính kèm.
 3. Trên Mac, chọn phím, thao tác khi bấm và chế độ sao chép hoặc di chuyển trong menu. Theo mặc định, thao tác bấm sẽ hiển thị mục trong Finder. Trên Windows, bật Allow moves ở khay hệ thống rồi thả Ctrl sau khi bắt đầu kéo để cho phép di chuyển.
 

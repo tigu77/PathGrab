@@ -4,7 +4,11 @@
 
 Arrastra archivos y carpetas directamente desde una ruta escrita.
 
-1. En Mac, permite el acceso de PathGrab en Ajustes del Sistema → Privacidad y seguridad → Accesibilidad. En Windows, instala .NET 10 Desktop Runtime y ejecuta PathGrab.exe.
+**[macOS 13+ · Apple Silicon (.pkg)](https://github.com/tigu77/PathGrab/releases/download/v0.1.6/PathGrab-0.1.6-macOS-arm64.pkg)**　 · 　**[Windows x64 (Setup.exe)](https://github.com/tigu77/PathGrab/releases/download/v0.1.6/PathGrab-0.1.6-Windows-x64-Setup.exe)**
+
+![PathGrab demo showing a PDF dragged from a file path in terminal output into a message attachment field](media/pathgrab.gif)
+
+1. En Mac, permite el acceso de PathGrab en Ajustes del Sistema → Privacidad y seguridad → Accesibilidad. En Windows, ejecuta Setup.exe con .NET incluido.
 2. Sitúa el puntero sobre una ruta existente y mantén pulsada ⌥ en Mac o Ctrl en Windows. Comprueba el nombre y arrástralo a una carpeta o al área de adjuntos.
 3. En Mac, el menú permite elegir la tecla, la acción del clic y si se copia o se mueve. El clic muestra el elemento en Finder de forma predeterminada. En Windows, activa Allow moves en la bandeja y suelta Ctrl al empezar a arrastrar para permitir el traslado.
 
