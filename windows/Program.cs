@@ -20,13 +20,14 @@ sealed partial class Grab : Form
     static void Main()
     {
         Application.EnableVisualStyles();
-        using var grab = new Grab();
+        using var appIcon = Icon.ExtractIcon(Application.ExecutablePath, 0, SystemInformation.SmallIconSize.Width);
+        using var grab = new Grab { Icon = appIcon };
         using var menu = new ContextMenuStrip();
         menu.Items.Add("Hold Ctrl to drag or copy a path").Enabled = false;
         menu.Items.Add(grab.moves);
         menu.Items.Add("Quit", null, (_, _) => Application.Exit());
         using var tray = new NotifyIcon {
-            Icon = SystemIcons.Application, Text = "PathGrab", ContextMenuStrip = menu, Visible = true
+            Icon = grab.Icon, Text = "PathGrab", ContextMenuStrip = menu, Visible = true
         };
         _ = grab.Handle;
         grab.timer.Tick += (_, _) => grab.Tick();

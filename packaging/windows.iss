@@ -1,4 +1,4 @@
-#define Version "0.1.9"
+#define Version "0.1.10"
 [Setup]
 AppId=org.pathgrab.desktop
 AppName=PathGrab
@@ -12,6 +12,7 @@ ArchitecturesInstallIn64BitMode=x64compatible
 DisableProgramGroupPage=yes
 DisableDirPage=yes
 WizardStyle=modern
+SetupIconFile=..\windows\PathGrab.ico
 OutputDir=..\dist
 OutputBaseFilename=PathGrab-{#Version}-Windows-x64-Setup
 Compression=lzma2/fast

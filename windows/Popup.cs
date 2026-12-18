@@ -20,6 +20,15 @@ sealed partial class Grab
     bool copied;
     int Px(int units) => LogicalToDeviceUnits(units);
 
+    // Clip the actual HWND, including hit testing, at the current monitor scale.
+    void RoundCorners(Control control, int radius)
+    {
+        if (control.ClientSize.IsEmpty) return;
+        using var shape = new GraphicsPath();
+        shape.AddRoundedRectangle(control.ClientRectangle, new Size(Px(radius), Px(radius)));
+        control.Region = new Region(shape);
+    }
+
     void InitPopup()
     {
         DoubleBuffered = true;
@@ -38,6 +47,12 @@ sealed partial class Grab
         };
         feedback.Tick += (_, _) => SetFeedback(false);
         Controls.Add(copy);
+        ClientSizeChanged += (_, _) => RoundCorners(this, 12);
+        copy.SizeChanged += (_, _) => RoundCorners(copy, 6);
+        DpiChanged += (_, _) => {
+            RoundCorners(this, 12);
+            RoundCorners(copy, 6);
+        };
         Disposed += (_, _) => {
             feedback.Dispose();
             tip.Dispose();
@@ -116,7 +131,13 @@ sealed partial class Grab
         const TextFormatFlags common = TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine |
                                         TextFormatFlags.VerticalCenter;
         var g = e.Graphics;
-        g.DrawIcon(itemIcon ?? SystemIcons.Application, new Rectangle(Px(11),Px(12),Px(36),Px(36)));
+        g.SmoothingMode = SmoothingMode.AntiAlias;
+        using var outline = new GraphicsPath();
+        outline.AddRoundedRectangle(new Rectangle(0, 0, ClientSize.Width-1, ClientSize.Height-1),
+                                    new Size(Px(12), Px(12)));
+        using var edge = new Pen(Color.FromArgb(60, 79, 96), Px(1));
+        g.DrawPath(edge, outline);
+        g.DrawIcon(itemIcon ?? Icon ?? SystemIcons.Application, new Rectangle(Px(11),Px(12),Px(36),Px(36)));
         TextRenderer.DrawText(g, name, heading, new Rectangle(Px(56),Px(6),Width-Px(68),Px(24)),
             ForeColor, common | TextFormatFlags.EndEllipsis);
         TextRenderer.DrawText(g, parent, detail, new Rectangle(Px(56),Px(30),Width-Px(100),Px(22)),

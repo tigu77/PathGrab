@@ -14,6 +14,13 @@ sealed partial class Grab
         if (name != Path.GetFileName(expected) || parent != Path.GetDirectoryName(expected) ||
             !ClientRectangle.Contains(copy.Bounds) || Width > Px(420))
             throw new Exception("Popup layout failed");
+        foreach (Control surface in new Control[] { this, copy }) {
+            var shape = surface.Region;
+            if (shape == null || shape.IsVisible(0, 0) ||
+                shape.IsVisible(surface.Width-1, surface.Height-1) ||
+                !shape.IsVisible(surface.Width/2, surface.Height/2))
+                throw new Exception("Rounded popup or copy button failed");
+        }
         using var bitmap = new Bitmap(Width,Height);
         DrawToBitmap(bitmap, ClientRectangle);
         copy.PerformClick();

@@ -100,10 +100,30 @@ func render(_ size:Int, _ name:String, menu:Bool = false) throws {
     NSGraphicsContext.restoreGraphicsState()
     try bmp.representation(using:.png,properties:[:])!.write(to:URL(fileURLWithPath:"build/"+name+".png"))
 }
+try FileManager.default.createDirectory(atPath: "build/PathGrab.iconset", withIntermediateDirectories: true)
 for scale in [1,2] {
     let suffix = scale == 1 ? "" : "@2x"
     for n in [16,32,128,256,512] {
         try render(n*scale,"PathGrab.iconset/icon_\(n)x\(n)"+suffix)
     }
     try render(20*scale,"MenuTemplate"+suffix,menu:true)
+}
+
+// Regenerate the checked-in Windows icon with swift tools/Icons.swift --windows.
+if CommandLine.arguments.contains("--windows") {
+    let sizes = [16, 20, 24, 32, 40, 48, 64, 128, 256]
+    var ico = Data([0, 0, 1, 0, UInt8(sizes.count), 0])
+    var payload = Data()
+    for size in sizes {
+        try render(size, "win-icon")
+        let png = try Data(contentsOf: URL(fileURLWithPath: "build/win-icon.png"))
+        let dimension = UInt8(truncatingIfNeeded: size)
+        ico.append(contentsOf: [dimension, dimension, 0, 0, 1, 0, 32, 0])
+        for n in [png.count, 6 + 16 * sizes.count + payload.count] {
+            withUnsafeBytes(of: UInt32(n).littleEndian) { ico.append(contentsOf: $0) }
+        }
+        payload.append(png)
+    }
+    ico.append(payload)
+    try ico.write(to: URL(fileURLWithPath: "windows/PathGrab.ico"))
 }
