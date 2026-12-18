@@ -59,13 +59,7 @@ sealed partial class Grab : Form
             if (el.TryGetCurrentPattern(TextPattern.Pattern, out var obj))
             {
                 var cursor = ((TextPattern)obj).RangeFromPoint(p);
-                var line = cursor.Clone();
-                line.ExpandToEnclosingUnit(TextUnit.Line);
-                var prefix = line.Clone();
-                prefix.MoveEndpointByRange(TextPatternRangeEndpoint.End,cursor,TextPatternRangeEndpoint.Start);
-                var text = line.GetText(4097);
-                if (text.Length > 4096) return null;
-                return Find(text, Math.Min(prefix.GetText(4097).Length, text.Length-1));
+                return FromRange(cursor);
             }
             if (el.Current.ControlType == ControlType.Text) {
                 string name = el.Current.Name;

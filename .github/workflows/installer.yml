@@ -10,9 +10,10 @@ jobs:
       - uses: actions/setup-dotnet@v5
         with:
           dotnet-version: '10.0.x'
-      - name: Check popup layout, full-path clipboard and feedback
+      - name: Test soft wraps, hard breaks, popup and clipboard
+        timeout-minutes: 4
         run: dotnet run --project tests/windows/PopupTests.csproj -c Release
-      - run: dotnet publish windows -c Release -r win-x64 --self-contained true -p:Version=0.1.7 -p:DebugType=None -o build/win
+      - run: dotnet publish windows -c Release -r win-x64 --self-contained true -p:Version=0.1.9 -p:DebugType=None -o build/win
       - name: Package with Inno Setup
         run: |
           $compiler = Join-Path (Get-Item 'Env:ProgramFiles(x86)').Value 'Inno Setup 6\ISCC.exe'
