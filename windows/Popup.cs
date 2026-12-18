@@ -9,15 +9,15 @@ sealed partial class Grab
 {
     readonly Button copy = new() {
         FlatStyle = FlatStyle.Flat, TabStop = false, AccessibleName = "Copy full path",
-        BackColor = Color.FromArgb(45, 60, 74), Cursor = Cursors.Hand
+        BackColor = Color.FromArgb(20, 36, 51), Cursor = Cursors.Hand
     };
     readonly ToolTip tip = new() { ShowAlways = true };
     readonly Timer feedback = new() { Interval = 1000 };
-    readonly Font heading = new("Segoe UI", 10.5f, FontStyle.Bold);
+    readonly Font heading = new("Segoe UI Semibold", 10.5f);
     readonly Font detail = new("Segoe UI", 9);
     Icon? itemIcon;
     string name = "", parent = "";
-    bool copied;
+    bool copied, hovering, pressed, nativeCorners;
     int Px(int units) => LogicalToDeviceUnits(units);
 
     static GraphicsPath RoundedPath(Rectangle bounds, int radius)
@@ -32,19 +32,33 @@ sealed partial class Grab
         return path;
     }
 
+    [DllImport("dwmapi.dll")]
+    static extern int DwmSetWindowAttribute(IntPtr window, int attribute, ref int value, int size);
+
     void ApplyCorners()
     {
-        using var panelShape = RoundedPath(ClientRectangle, Px(12));
-        using var buttonShape = RoundedPath(copy.ClientRectangle, Px(6));
+        if (nativeCorners) return;
+        using var panelShape = RoundedPath(ClientRectangle, Px(13));
         Region = new Region(panelShape);
-        copy.Region = new Region(buttonShape);
     }
 
     void InitPopup()
     {
         DoubleBuffered = true;
+        HandleCreated += (_, _) => {
+            // Windows 11 can composite smooth corners unless a window region is set.
+            int round = 2; // DWMWCP_ROUND
+            nativeCorners = OperatingSystem.IsWindowsVersionAtLeast(10, 0, 22000) &&
+                DwmSetWindowAttribute(Handle, 33, ref round, sizeof(int)) == 0;
+            if (nativeCorners) Region = null;
+            else ApplyCorners();
+        };
         copy.FlatAppearance.BorderSize = 0;
-        copy.FlatAppearance.MouseOverBackColor = Color.FromArgb(66, 85, 104);
+        copy.FlatAppearance.MouseOverBackColor = copy.FlatAppearance.MouseDownBackColor = BackColor;
+        copy.MouseEnter += (_, _) => { hovering = true; copy.Invalidate(); };
+        copy.MouseLeave += (_, _) => { hovering = false; copy.Invalidate(); };
+        copy.MouseDown += (_, _) => { pressed = true; copy.Invalidate(); };
+        copy.MouseCaptureChanged += (_, _) => { pressed = false; copy.Invalidate(); };
         copy.Paint += DrawCopy;
         copy.Click += (_, _) => {
             if (file == null) return;
@@ -83,14 +97,23 @@ sealed partial class Grab
     {
         var g = e.Graphics;
         g.SmoothingMode = SmoothingMode.AntiAlias;
-        g.ScaleTransform(copy.Width/30f, copy.Height/26f);
-        using var pen = new Pen(copied ? Color.Aquamarine : Color.White, 1.6f);
-        pen.LineJoin = LineJoin.Round;
+        g.Clear(BackColor);
+        g.ScaleTransform(copy.Width/32f, copy.Height/28f);
+        using var button = RoundedPath(new Rectangle(1,1,30,26), 8);
+        using var fill = new SolidBrush(Color.FromArgb(pressed ? 65 : hovering ? 48 : 26, Color.White));
+        g.FillPath(fill, button);
+        using var pen = new Pen(copied ? Color.Aquamarine : Color.WhiteSmoke, 1.5f) {
+            LineJoin = LineJoin.Round, StartCap = LineCap.Round, EndCap = LineCap.Round
+        };
         if (copied) {
-            g.DrawLines(pen, new Point[] { new(8,13), new(13,18), new(22,8) });
+            g.DrawLines(pen, new Point[] { new(9,14), new(14,19), new(23,10) });
         } else {
-            g.DrawLines(pen, new Point[] { new(12,9), new(12,5), new(22,5), new(22,17), new(18,17) });
-            g.DrawRectangle(pen,8,9,10,12);
+            using var back = RoundedPath(new Rectangle(14,6,9,12), 2);
+            using var front = RoundedPath(new Rectangle(9,10,9,12), 2);
+            g.DrawPath(pen, back);
+            using var gap = new Pen(BackColor, 4);
+            g.DrawPath(gap, front);
+            g.DrawPath(pen, front);
         }
     }
 
@@ -121,15 +144,16 @@ sealed partial class Grab
     {
         file = Path.TrimEndingDirectorySeparator(path);
         name = Path.GetFileName(file);
+        if (name.Length == 0) name = file;
         parent = Path.GetDirectoryName(file) ?? "";
         SetFeedback(false);
         tip.SetToolTip(this, parent);
         itemIcon?.Dispose();
         itemIcon = ShellIcon(file);
-        var width = Math.Max(TextRenderer.MeasureText(name,heading).Width + Px(70),
-                             TextRenderer.MeasureText(parent,detail).Width + Px(104));
-        ClientSize = new Size(Math.Clamp(width, Px(260), Px(420)), Px(60));
-        copy.Bounds = new Rectangle(ClientSize.Width-Px(38),Px(29),Px(30),Px(26));
+        var width = Math.Max(TextRenderer.MeasureText(name,heading).Width + Px(74),
+                             TextRenderer.MeasureText(parent,detail).Width + Px(110));
+        ClientSize = new Size(Math.Clamp(width, Px(260), Px(420)), Px(64));
+        copy.Bounds = new Rectangle(ClientSize.Width-Px(41),Px(30),Px(32),Px(28));
         ApplyCorners();
         Invalidate();
     }
@@ -140,13 +164,15 @@ sealed partial class Grab
                                         TextFormatFlags.VerticalCenter;
         var g = e.Graphics;
         g.SmoothingMode = SmoothingMode.AntiAlias;
-        using var outline = RoundedPath(new Rectangle(0, 0, ClientSize.Width-1, ClientSize.Height-1), Px(12));
-        using var edge = new Pen(Color.FromArgb(60, 79, 96), Px(1));
-        g.DrawPath(edge, outline);
-        g.DrawIcon(itemIcon ?? Icon ?? SystemIcons.Application, new Rectangle(Px(11),Px(12),Px(36),Px(36)));
-        TextRenderer.DrawText(g, name, heading, new Rectangle(Px(56),Px(6),Width-Px(68),Px(24)),
+        if (!nativeCorners) {
+            using var outline = RoundedPath(new Rectangle(0, 0, ClientSize.Width-1, ClientSize.Height-1), Px(13));
+            using var edge = new Pen(Color.FromArgb(32, Color.White), 1);
+            g.DrawPath(edge, outline);
+        }
+        g.DrawIcon(itemIcon ?? Icon ?? SystemIcons.Application, new Rectangle(Px(14),Px(16),Px(32),Px(32)));
+        TextRenderer.DrawText(g, name, heading, new Rectangle(Px(56),Px(9),Width-Px(70),Px(23)),
             ForeColor, common | TextFormatFlags.EndEllipsis);
-        TextRenderer.DrawText(g, parent, detail, new Rectangle(Px(56),Px(30),Width-Px(100),Px(22)),
-            Color.LightGray, common | TextFormatFlags.PathEllipsis);
+        TextRenderer.DrawText(g, parent, detail, new Rectangle(Px(56),Px(32),Width-Px(105),Px(22)),
+            Color.FromArgb(189, 205, 219), common | TextFormatFlags.PathEllipsis);
     }
 }

@@ -19,3 +19,9 @@ jobs:
       - name: Test native OCR, lookup and popup on Windows
         timeout-minutes: 5
         run: dotnet run --project tests/windows/PopupTests.csproj -c Release -r win-x64 --self-contained true
+      - uses: actions/upload-artifact@v4
+        if: github.ref == 'refs/heads/test/optional-ocr'
+        with:
+          name: popup-preview
+          path: preview-*.png
+          if-no-files-found: error

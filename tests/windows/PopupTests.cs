@@ -14,7 +14,8 @@ sealed partial class Grab
         if (name != Path.GetFileName(expected) || parent != Path.GetDirectoryName(expected) ||
             !ClientRectangle.Contains(copy.Bounds) || Width > Px(420))
             throw new Exception("Popup layout failed");
-        foreach (Control surface in new Control[] { this, copy }) {
+        if (!nativeCorners) {
+            Control surface = this;
             var shape = surface.Region;
             if (shape == null || shape.IsVisible(0, 0) ||
                 shape.IsVisible(surface.Width-1, surface.Height-1) ||
@@ -24,8 +25,18 @@ sealed partial class Grab
                     $"center={shape?.IsVisible(surface.Width/2,surface.Height/2)}");
         }
         using var bitmap = new Bitmap(Width,Height);
-        DrawToBitmap(bitmap, ClientRectangle);
+        void Preview(string state) {
+            DrawToBitmap(bitmap, ClientRectangle);
+            using var image = new Bitmap(Width, Height);
+            using var graphics = Graphics.FromImage(image);
+            if (Region != null) graphics.SetClip(Region, System.Drawing.Drawing2D.CombineMode.Replace);
+            graphics.DrawImageUnscaled(bitmap, 0, 0);
+            image.Save("preview-" + (Directory.Exists(expected) ? "folder" : "file") + state + ".png",
+                       System.Drawing.Imaging.ImageFormat.Png);
+        }
+        Preview("");
         copy.PerformClick();
+        Preview("-copied");
         if (!copied || Clipboard.GetText() != expected)
             throw new Exception("Full path copy failed");
         Console.WriteLine("Layout and clipboard passed for " + name);
@@ -54,6 +65,8 @@ static class PopupTests
             WrappedPaths.Check(file);
             popup.CheckPopup(file);
             popup.CheckPopup(longDir.FullName + Path.DirectorySeparatorChar);
+            popup.CheckPopup(Path.Combine(Environment.SystemDirectory, "notepad.exe"));
+            popup.CheckPopup(Environment.SystemDirectory);
             Application.DoEvents();
             System.Threading.Thread.Sleep(1200);
             Application.DoEvents();
