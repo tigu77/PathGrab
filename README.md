@@ -2,7 +2,7 @@
 
 **Drag and drop files directly from paths in text.** PathGrab is an open-source menu bar app for macOS and system tray utility for Windows. Hover over a local file or folder path in a chat, browser or terminal, hold **⌥ Option** on Mac or **Ctrl** on Windows, then drag the file to a folder, email or upload field.
 
-**[macOS 13+ · Apple Silicon (.pkg)](https://github.com/tigu77/PathGrab/releases/download/v0.1.10/PathGrab-0.1.10-macOS-arm64.pkg)**　 · 　**[Windows x64 (Setup.exe)](https://github.com/tigu77/PathGrab/releases/download/v0.1.10/PathGrab-0.1.10-Windows-x64-Setup.exe)**
+**[macOS 13+ · Apple Silicon (.pkg)](https://github.com/tigu77/PathGrab/releases/download/v0.1.11/PathGrab-0.1.11-macOS-arm64.pkg)**　 · 　**[Windows x64 (Setup.exe)](https://github.com/tigu77/PathGrab/releases/download/v0.1.11/PathGrab-0.1.11-Windows-x64-Setup.exe)**
 
 ![PathGrab demo showing the parent folder, copying the full file path and dragging a PDF into a message](docs/media/pathgrab.gif)
 
@@ -13,9 +13,9 @@
 ### Install
 
 - **Mac** — Quit any running copy. Run the PKG and open PathGrab from `~/Applications`. Allow PathGrab in System Settings → Privacy & Security → Accessibility. The app is self-signed and the installer is unsigned. Apple has not notarized this preview. macOS may block it.
-- **Windows** — Run Setup and launch PathGrab from Start. The installer includes the .NET runtime and installs for the current user. Windows may warn about the unsigned installer. Only the separate ZIP download requires the [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0).
+- **Windows** — Run Setup and launch PathGrab from Start. The installer includes the .NET runtime and installs for the current user. Windows may warn about the unsigned installer.
 
-[v0.1.10 release notes](https://github.com/tigu77/PathGrab/releases/tag/v0.1.10) · [SHA-256 checksums](https://github.com/tigu77/PathGrab/releases/download/v0.1.10/SHA256SUMS.txt)
+[v0.1.11 release notes](https://github.com/tigu77/PathGrab/releases/tag/v0.1.11) · [SHA-256 checksums](https://github.com/tigu77/PathGrab/releases/download/v0.1.11/SHA256SUMS.txt)
 
 ### Languages
 
@@ -40,14 +40,14 @@ Allow PathGrab in **System Settings → Privacy & Security → Accessibility**. 
 | --- | --- | --- |
 | Terminal.app | Works since v0.1.9, including wrapped paths | No extra settings |
 | iTerm2 | Works since v0.1.9, including wrapped paths | No extra settings |
-| VS Code integrated terminal | Works in v0.1.10, including wrapped paths | [Turn on accessibility support](#vs-code-setup) |
+| VS Code integrated terminal | Works since v0.1.10, including wrapped paths | [Turn on accessibility support](#vs-code-setup) |
 | Ghostty | Could read text but could not locate the path under the pointer | No verified workaround |
 | kitty | Could not identify the path under the pointer | No verified workaround |
 | WezTerm | Could not identify the path under the pointer | No verified workaround |
 
 #### VS Code setup
 
-1. Install PathGrab v0.1.10 and allow Accessibility access.
+1. Install PathGrab v0.1.11 and allow Accessibility access.
 2. Open VS Code Settings (⌘,) and search for `editor.accessibilitySupport`. Set **Editor: Accessibility Support** to **on**. [Screen reader mode](https://code.visualstudio.com/docs/configure/accessibility/accessibility) can disable code folding and the minimap. Choose **auto** to restore the default.
 3. In the integrated terminal, run `echo /System/Applications/Calculator.app`. Hold ⌥ over the output. The preview should show **Calculator.app**.
 
@@ -61,15 +61,15 @@ Hover over any visible part of a long path that wraps across lines. PathGrab rea
 
 **How do I attach a file when I only have its path?** If a terminal prints `~/Downloads/report.pdf`, hover over the path, hold Option and drag the preview to an attachment field. The receiving app must support file drops.
 
-**Does PathGrab read the clipboard or take screenshots?** There is no clipboard watcher. The 0.1.11 test build uses accessibility first and may capture a small area for local OCR only when lookup fails.
+**Does PathGrab read the clipboard or take screenshots?** There is no clipboard watcher. PathGrab uses accessibility first and may capture a small area for local OCR only when lookup fails.
 
-### Start at login · 0.1.11 test build
+### Start at login
 
-PathGrab registers for the current user on first launch. Clear **로그인 시 자동 실행** in the Mac menu bar or **Start at login** in the Windows tray to turn it off. Your choice survives updates. If macOS asks for approval, use System Settings → General → Login Items. On Windows, turn this off before moving a portable copy, then turn it back on from the new location.
+PathGrab registers for the current user on first launch. Clear **로그인 시 자동 실행** in the Mac menu bar or **Start at login** in the Windows tray to turn it off. Your choice survives updates. If macOS asks for approval, use System Settings → General → Login Items.
 
-### Optional OCR · 0.1.11 test build
+### Optional OCR
 
-OCR starts **on** and remembers your choice. Turn it off in the Mac menu bar (화면 문자 인식) or the Windows tray (Screen text recognition). The v0.1.10 downloads above do not include this feature.
+OCR starts **on** and remembers your choice. Turn it off in the Mac menu bar (화면 문자 인식) or the Windows tray (Screen text recognition).
 
 - Hold the activation key still over a path. If normal lookup fails and the pointer pauses, PathGrab reads a narrow strip around the pointer once. Release and press the key again to retry.
 - On Mac, Accessibility lets PathGrab read text under the pointer. On macOS 15.2 or later the first launch also explains Screen Recording for local OCR. You can skip it and still use normal lookup. On Windows, the built-in OCR engine and a supported recognition language must be available.
@@ -110,7 +110,7 @@ Local signing does not provide Developer ID distribution or notarization. See [A
 ### Scope and privacy
 
 - While the key is held, PathGrab asks macOS Accessibility or Windows UI Automation for text under the pointer. On macOS, PathGrab requests the Chrome accessibility tree when hovering in Chrome. It checks candidate paths for existence and offers a native file drag. The receiving app handles the drop.
-- macOS recognizes absolute paths, home paths and local file URLs. The Windows preview accepts both `C:\Users\me` and `C:/Users/me`. On macOS, relative paths work only when the app supplies a local working directory. In older terminal output the current directory may differ from the original one. Windows requires an absolute drive-letter path. UNC paths and text inside images are unsupported. Mounted drives can trigger filesystem access.
+- macOS recognizes absolute paths, home paths and local file URLs. Windows accepts both `C:\Users\me` and `C:/Users/me`. On macOS, relative paths work only when the app supplies a local working directory. In older terminal output the current directory may differ from the original one. Windows requires an absolute drive-letter path. UNC paths are unsupported. OCR may recognize paths in images when accessibility lookup fails. Mounted drives can trigger filesystem access.
 - Some terminals, browser views, elevated windows and custom text surfaces expose insufficient data. A standalone static label may work even when character positions are unavailable. For single-line cd commands without character bounds, PathGrab estimates positions from the label width and height. Long lines and ambiguous punctuation can prevent detection or change the match.
 - Manual check: paste the full path of a disposable file into TextEdit or Notepad. Drag to a second folder, verify the original remains, then repeat with a folder. Check cancellation with Escape and a nonexistent path. Test moves separately with duplicates only.
 
