@@ -4,9 +4,11 @@
 
 텍스트로 적힌 경로에서 파일이나 폴더를 바로 끌어 놓습니다.
 
-**[macOS 13+ · Apple Silicon (.pkg)](https://github.com/tigu77/PathGrab/releases/download/v0.1.6/PathGrab-0.1.6-macOS-arm64.pkg)**　 · 　**[Windows x64 (Setup.exe)](https://github.com/tigu77/PathGrab/releases/download/v0.1.6/PathGrab-0.1.6-Windows-x64-Setup.exe)**
+**[macOS 13+ · Apple Silicon (.pkg)](https://github.com/tigu77/PathGrab/releases/download/v0.1.7/PathGrab-0.1.7-macOS-arm64.pkg)**　 · 　**[Windows x64 (Setup.exe)](https://github.com/tigu77/PathGrab/releases/download/v0.1.7/PathGrab-0.1.7-Windows-x64-Setup.exe)**
 
-![PathGrab demo showing a PDF dragged from a file path in terminal output into a message attachment field](media/pathgrab.gif)
+![PathGrab demo showing the parent folder, copying the full file path and dragging a PDF into a message](media/pathgrab.gif)
+
+팝업 첫 줄에는 파일명, 둘째 줄에는 상위 폴더가 보입니다. 오른쪽 복사 버튼을 누르면 파일명까지 포함한 전체 경로가 복사되고 ✓가 잠깐 표시됩니다.
 
 1. Mac에서는 PKG를 실행하고 사용자 응용 프로그램 폴더에서 PathGrab을 엽니다. 시스템 설정 → 개인정보 보호 및 보안 → 손쉬운 사용에서 허용하세요. Windows에서는 Setup.exe를 실행하면 .NET도 함께 설치됩니다. 두 설치 파일 모두 배포용 서명이 없어 실행이 차단될 수 있습니다.
 2. 실제로 존재하는 경로에 포인터를 놓고 Mac은 ⌥, Windows는 Ctrl을 누릅니다. 이름이 뜨면 확인하고 폴더나 첨부 영역으로 끌어 놓으세요.

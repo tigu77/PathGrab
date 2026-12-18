@@ -4,9 +4,11 @@
 
 टेक्स्ट में लिखे पथ से सीधे फ़ाइल या फ़ोल्डर खींचें।
 
-**[macOS 13+ · Apple Silicon (.pkg)](https://github.com/tigu77/PathGrab/releases/download/v0.1.6/PathGrab-0.1.6-macOS-arm64.pkg)**　 · 　**[Windows x64 (Setup.exe)](https://github.com/tigu77/PathGrab/releases/download/v0.1.6/PathGrab-0.1.6-Windows-x64-Setup.exe)**
+**[macOS 13+ · Apple Silicon (.pkg)](https://github.com/tigu77/PathGrab/releases/download/v0.1.7/PathGrab-0.1.7-macOS-arm64.pkg)**　 · 　**[Windows x64 (Setup.exe)](https://github.com/tigu77/PathGrab/releases/download/v0.1.7/PathGrab-0.1.7-Windows-x64-Setup.exe)**
 
-![PathGrab demo showing a PDF dragged from a file path in terminal output into a message attachment field](media/pathgrab.gif)
+![PathGrab demo showing the parent folder, copying the full file path and dragging a PDF into a message](media/pathgrab.gif)
+
+ऊपर फ़ाइल का नाम और नीचे उसका फ़ोल्डर दिखता है। दाएँ बटन से नाम सहित पूरा पथ कॉपी होता है और पुष्टि के लिए ✓ दिखता है।
 
 1. Mac पर System Settings → Privacy & Security → Accessibility में PathGrab को अनुमति दें। Windows पर Setup.exe चलाएँ। इसमें .NET शामिल है।
 2. किसी मौजूदा पथ पर पॉइंटर रखें और Mac पर ⌥ या Windows पर Ctrl दबाए रखें। नाम जाँचें और फ़ाइल को किसी फ़ोल्डर या अटैचमेंट क्षेत्र में खींचें।

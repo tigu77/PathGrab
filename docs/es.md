@@ -4,9 +4,11 @@
 
 Arrastra archivos y carpetas directamente desde una ruta escrita.
 
-**[macOS 13+ · Apple Silicon (.pkg)](https://github.com/tigu77/PathGrab/releases/download/v0.1.6/PathGrab-0.1.6-macOS-arm64.pkg)**　 · 　**[Windows x64 (Setup.exe)](https://github.com/tigu77/PathGrab/releases/download/v0.1.6/PathGrab-0.1.6-Windows-x64-Setup.exe)**
+**[macOS 13+ · Apple Silicon (.pkg)](https://github.com/tigu77/PathGrab/releases/download/v0.1.7/PathGrab-0.1.7-macOS-arm64.pkg)**　 · 　**[Windows x64 (Setup.exe)](https://github.com/tigu77/PathGrab/releases/download/v0.1.7/PathGrab-0.1.7-Windows-x64-Setup.exe)**
 
-![PathGrab demo showing a PDF dragged from a file path in terminal output into a message attachment field](media/pathgrab.gif)
+![PathGrab demo showing the parent folder, copying the full file path and dragging a PDF into a message](media/pathgrab.gif)
+
+El nombre aparece encima de la carpeta principal. El botón de la derecha copia la ruta completa, incluido el nombre. Una marca ✓ confirma la copia.
 
 1. En Mac, permite el acceso de PathGrab en Ajustes del Sistema → Privacidad y seguridad → Accesibilidad. En Windows, ejecuta Setup.exe con .NET incluido.
 2. Sitúa el puntero sobre una ruta existente y mantén pulsada ⌥ en Mac o Ctrl en Windows. Comprueba el nombre y arrástralo a una carpeta o al área de adjuntos.

@@ -4,9 +4,11 @@
 
 Faites glisser un fichier ou un dossier directement depuis son chemin dans un texte.
 
-**[macOS 13+ · Apple Silicon (.pkg)](https://github.com/tigu77/PathGrab/releases/download/v0.1.6/PathGrab-0.1.6-macOS-arm64.pkg)**　 · 　**[Windows x64 (Setup.exe)](https://github.com/tigu77/PathGrab/releases/download/v0.1.6/PathGrab-0.1.6-Windows-x64-Setup.exe)**
+**[macOS 13+ · Apple Silicon (.pkg)](https://github.com/tigu77/PathGrab/releases/download/v0.1.7/PathGrab-0.1.7-macOS-arm64.pkg)**　 · 　**[Windows x64 (Setup.exe)](https://github.com/tigu77/PathGrab/releases/download/v0.1.7/PathGrab-0.1.7-Windows-x64-Setup.exe)**
 
-![PathGrab demo showing a PDF dragged from a file path in terminal output into a message attachment field](media/pathgrab.gif)
+![PathGrab demo showing the parent folder, copying the full file path and dragging a PDF into a message](media/pathgrab.gif)
+
+Le nom apparaît au-dessus du dossier parent. Le bouton à droite copie le chemin complet, nom inclus. Une coche ✓ confirme la copie.
 
 1. Sur Mac, autorisez PathGrab dans Réglages Système → Confidentialité et sécurité → Accessibilité. Sous Windows, lancez Setup.exe qui inclut .NET.
 2. Survolez un chemin existant et maintenez ⌥ sur Mac ou Ctrl sous Windows. Vérifiez le nom puis faites-le glisser vers un dossier ou une zone de pièces jointes.

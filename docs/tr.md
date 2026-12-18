@@ -4,9 +4,11 @@
 
 Dosya ve klasörleri metindeki yollarından doğrudan sürükleyin.
 
-**[macOS 13+ · Apple Silicon (.pkg)](https://github.com/tigu77/PathGrab/releases/download/v0.1.6/PathGrab-0.1.6-macOS-arm64.pkg)**　 · 　**[Windows x64 (Setup.exe)](https://github.com/tigu77/PathGrab/releases/download/v0.1.6/PathGrab-0.1.6-Windows-x64-Setup.exe)**
+**[macOS 13+ · Apple Silicon (.pkg)](https://github.com/tigu77/PathGrab/releases/download/v0.1.7/PathGrab-0.1.7-macOS-arm64.pkg)**　 · 　**[Windows x64 (Setup.exe)](https://github.com/tigu77/PathGrab/releases/download/v0.1.7/PathGrab-0.1.7-Windows-x64-Setup.exe)**
 
-![PathGrab demo showing a PDF dragged from a file path in terminal output into a message attachment field](media/pathgrab.gif)
+![PathGrab demo showing the parent folder, copying the full file path and dragging a PDF into a message](media/pathgrab.gif)
+
+Üstte dosya adı, altta üst klasör görünür. Sağdaki düğme dosya adıyla birlikte tam yolu kopyalar. ✓ kopyalandığını gösterir.
 
 1. Mac’te Sistem Ayarları → Gizlilik ve Güvenlik → Erişilebilirlik bölümünde PathGrab’e izin verin. Windows’ta .NET içeren Setup.exe dosyasını çalıştırın.
 2. İşaretçiyi mevcut bir yolun üzerine getirin ve Mac’te ⌥, Windows’ta Ctrl tuşunu basılı tutun. Adı kontrol edin ve öğeyi bir klasöre veya ek alanına sürükleyin.

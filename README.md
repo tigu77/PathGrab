@@ -2,13 +2,15 @@
 
 **Drag and drop files directly from paths in text.** PathGrab is an open-source menu bar app for macOS and system tray utility for Windows. Hover over a local file or folder path in a chat, browser or terminal, hold **⌥ Option** on Mac or **Ctrl** on Windows, then drag the file to a folder, email or upload field.
 
-**[macOS 13+ · Apple Silicon (.pkg)](https://github.com/tigu77/PathGrab/releases/download/v0.1.6/PathGrab-0.1.6-macOS-arm64.pkg)**　 · 　**[Windows x64 (Setup.exe)](https://github.com/tigu77/PathGrab/releases/download/v0.1.6/PathGrab-0.1.6-Windows-x64-Setup.exe)**
+**[macOS 13+ · Apple Silicon (.pkg)](https://github.com/tigu77/PathGrab/releases/download/v0.1.7/PathGrab-0.1.7-macOS-arm64.pkg)**　 · 　**[Windows x64 (Setup.exe)](https://github.com/tigu77/PathGrab/releases/download/v0.1.7/PathGrab-0.1.7-Windows-x64-Setup.exe)**
 
-[한국어 사용법](docs/ko.md) · [16 languages](#languages) · [v0.1.6 preview and checksums](https://github.com/tigu77/PathGrab/releases/tag/v0.1.6)
+[한국어 사용법](docs/ko.md) · [16 languages](#languages) · [v0.1.7 preview and checksums](https://github.com/tigu77/PathGrab/releases/tag/v0.1.7)
 
-![PathGrab demo showing a PDF dragged from a file path in terminal output into a message attachment field](docs/media/pathgrab.gif)
+![PathGrab demo showing the parent folder, copying the full file path and dragging a PDF into a message](docs/media/pathgrab.gif)
 
 *Illustrated macOS demo. Detection depends on the source app’s accessibility support.*
+
+**Copy the full path** — The popup shows the name above its parent folder. Click the copy button on the right to copy the full path, including the filename. A checkmark appears for one second. Long paths are shortened only on screen.
 
 ### Install
 
@@ -24,7 +26,7 @@
 | macOS | Option (⌥) | `~/Downloads/report.pdf` |
 | Windows | Ctrl | `C:\Users\me\Downloads\report.pdf` |
 
-By default on macOS, Option-click the preview to open a folder or reveal a file in Finder. Missing paths show no preview.
+Click the preview to open a folder or reveal a file in Finder or File Explorer. On macOS you can change this default. Missing paths show no preview.
 
 ### Quick start
 
