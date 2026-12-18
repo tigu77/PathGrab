@@ -1,0 +1,36 @@
+name: Windows installer
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet publish windows -c Release -r win-x64 --self-contained true -p:Version=0.1.6 -p:DebugType=None -o build/win
+      - name: Package with Inno Setup
+        run: |
+          $compiler = Join-Path (Get-Item 'Env:ProgramFiles(x86)').Value 'Inno Setup 6\ISCC.exe'
+          if (!(Test-Path $compiler)) { choco install innosetup --yes --no-progress }
+          & $compiler /Qp packaging/windows.iss
+      - name: Verify per-user install, startup and removal
+        run: |
+          $setup = (Get-Item dist/*.exe).FullName
+          $dir = "$env:LOCALAPPDATA\Programs\PathGrab"
+          $result = Start-Process $setup '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART' -Wait -PassThru
+          if ($result.ExitCode -ne 0 -or !(Test-Path "$dir\coreclr.dll")) { throw "Installer or bundled runtime failed" }
+          $app = Start-Process "$dir\PathGrab.exe" -PassThru
+          Start-Sleep 4
+          if ($app.HasExited) { throw "Unexpected exit $($app.ExitCode)" }
+          $app.Kill()
+          $app.WaitForExit()
+          $remove = Start-Process "$dir\unins000.exe" '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART' -Wait -PassThru
+          if ($remove.ExitCode -ne 0 -or (Test-Path "$dir\PathGrab.exe")) { throw "Uninstall failed" }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Windows-Setup
+          path: dist/*.exe
+          retention-days: 3
