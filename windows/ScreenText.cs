@@ -56,25 +56,30 @@ internal static class ScreenText
     internal static string? Resolve(OcrResult result, Point point, int width, bool leftEdge)
     {
         foreach (var line in result.Lines) {
-            foreach (var word in line.Words) {
+            var words = line.Words;
+            if (words.Count == 0 || (!leftEdge && words[0].BoundingRect.Left <= 1) ||
+                words[^1].BoundingRect.Right >= width-1) continue;
+            var text = line.Text;
+            int next = 0, hit = -1;
+            for (int i = 0; i < words.Count; i++) {
+                var word = words[i];
                 var box = word.BoundingRect;
-                if (point.X < box.Left || point.X >= box.Right ||
-                    point.Y < box.Top-2 || point.Y >= box.Bottom+2) continue;
-                var words = line.Words;
-                if ((!leftEdge && words[0].BoundingRect.Left <= 1) ||
-                    words[^1].BoundingRect.Right >= width-1) return null;
-                // Map the pointed word into the original line, preserving spaces.
-                int offset = 0;
-                foreach (var token in words) {
-                    offset = line.Text.IndexOf(token.Text, offset, StringComparison.Ordinal);
-                    if (offset < 0) return null;
-                    if (token.BoundingRect.Equals(box)) {
-                        int column = (int)((point.X-box.Left) / box.Width * token.Text.Length);
-                        return PathLookup.Find(line.Text, offset + column);
-                    }
-                    offset += token.Text.Length;
+                int start = text.IndexOf(word.Text, next, StringComparison.Ordinal);
+                if (start < 0) return null;
+                // OCR can split a drive root into "C:" and "\folder". Only
+                // remove the inserted separator when the glyphs are adjacent.
+                if (i > 0 && start == next+1 && text[next] == ' ' &&
+                    words[i-1].Text is [var drive, ':'] && char.IsAsciiLetter(drive) &&
+                    word.Text.StartsWith('\\') && box.Left - words[i-1].BoundingRect.Right < box.Height/2) {
+                    text = text.Remove(next, 1);
+                    start = next;
                 }
+                if (point.X >= box.Left && point.X < box.Right &&
+                    point.Y >= box.Top-2 && point.Y < box.Bottom+2)
+                    hit = start + (int)((point.X-box.Left) / box.Width * word.Text.Length);
+                next = start + word.Text.Length;
             }
+            if (hit >= 0) return PathLookup.Find(text, hit);
         }
         return null;
     }

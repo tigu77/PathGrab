@@ -30,6 +30,7 @@ sealed partial class Grab
             throw new Exception("Full path copy failed");
         Console.WriteLine("Layout and clipboard passed for " + name);
     }
+    internal bool OcrEnabled => ocr.Checked;
     internal bool ShowingCheck => copied;
 }
 
@@ -42,6 +43,7 @@ static class PopupTests
         if (Environment.GetEnvironmentVariable("GITHUB_ACTIONS") != "true") throw new Exception("CI only");
         Application.EnableVisualStyles();
         using var popup = new Grab();
+        if (popup.OcrEnabled) throw new Exception("OCR must default to off");
         var dir = Directory.CreateTempSubdirectory();
         try {
             var longDir = dir.CreateSubdirectory(new string('a',70) + @"\프로젝트 자료");

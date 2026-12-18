@@ -12,7 +12,6 @@ static class OcrTests
         if (!area.Contains(strip) || strip.Height > 28) throw new Exception("Capture bounds");
         // Render known text only. No user screen, clipboard or network input.
         string file = Environment.SystemDirectory;
-        bool passed = false;
         foreach (var fontName in new[] { "Consolas", "Segoe UI", "Arial" }) {
             using var image = new Bitmap(720, 60, PixelFormat.Format32bppRgb);
             using (var g = Graphics.FromImage(image)) {
@@ -22,13 +21,14 @@ static class OcrTests
             }
             var result = Task.Run(() => ScreenText.Read(image))
                 .WaitAsync(TimeSpan.FromSeconds(45)).GetAwaiter().GetResult();
-            foreach (var line in result.Lines)
-                foreach (var word in line.Words)
-                    Console.WriteLine($"{fontName} test word: {word.Text} {word.BoundingRect}");
-            var found = ScreenText.Resolve(result, new Point(90, 28), image.Width, true);
-            if (string.Equals(found, file, StringComparison.OrdinalIgnoreCase)) passed = true;
+            foreach (var x in new[] { 30, 90, 250 }) {
+                var found = ScreenText.Resolve(result, new Point(x, 28), image.Width, true);
+                if (!string.Equals(found, file, StringComparison.OrdinalIgnoreCase))
+                    throw new Exception($"Windows OCR failed at {x} for {fontName}");
+            }
+            if (ScreenText.Resolve(result, new Point(90, 1), image.Width, true) != null)
+                throw new Exception("Matched outside OCR text");
+            Console.WriteLine($"Native Windows OCR passed for {fontName}");
         }
-        if (!passed) throw new Exception("Windows OCR did not resolve the test folder");
-        Console.WriteLine("Native Windows OCR passed");
     }
 }

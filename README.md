@@ -34,7 +34,7 @@ Chrome and Safari passed tests for plain text, inline code, input fields, two pa
 
 ### Terminal compatibility on macOS
 
-Allow PathGrab in **System Settings → Privacy & Security → Accessibility**. No extension or Screen Recording permission is required. These results cover local paths on macOS. Windows terminals have not been tested in this comparison.
+Allow PathGrab in **System Settings → Privacy & Security → Accessibility**. The accessibility checks below require no extension or Screen Recording permission. These results cover local paths on macOS. Windows terminals have not been tested in this comparison.
 
 | Terminal | Test result | Setup |
 | --- | --- | --- |
@@ -61,7 +61,15 @@ Hover over any visible part of a long path that wraps across lines. PathGrab rea
 
 **How do I attach a file when I only have its path?** If a terminal prints `~/Downloads/report.pdf`, hover over the path, hold Option and drag the preview to an attachment field. The receiving app must support file drops.
 
-**Does PathGrab read the clipboard or take screenshots?** No. PathGrab reads accessible text under the pointer while you hold the activation key. It has no clipboard watcher, screen capture, analytics or path history.
+**Does PathGrab read the clipboard or take screenshots?** There is no clipboard watcher. By default PathGrab only reads accessibility information. Screen capture is opt-in in the 0.1.11 test build.
+
+### Optional OCR · 0.1.11 test build
+
+OCR starts **off** and remembers your choice. Enable it in the Mac menu bar (화면 문자 인식) or the Windows tray (Screen text recognition). The v0.1.10 downloads above do not include this feature.
+
+- Hold the activation key still over a path. If normal lookup fails and the pointer pauses, PathGrab reads a narrow strip around the pointer once. Release and press the key again to retry.
+- On macOS 15.2 or later, allow Screen Recording when enabling OCR. On Windows, the built-in OCR engine and a supported recognition language must be available.
+- Images are processed in memory on the device. PathGrab does not save or upload them. Use complete single-line paths and check the preview before dragging. OCR can misread similar characters.
 
 **Why is there no preview?** Check that the path exists locally and the source app exposes its text. On macOS, if ⚠ persists after an update, remove the old Accessibility entry and add the installed app again.
 
