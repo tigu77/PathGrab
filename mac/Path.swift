@@ -1,3 +1,4 @@
+import CoreGraphics
 import Foundation
 
 enum Path {
@@ -22,6 +23,42 @@ enum Path {
               trimmed == url.path || trimmed == url.absoluteString ||
               (trimmed as NSString).expandingTildeInPath == url.path else { return nil }
         return url
+    }
+
+    // Read the directory argument as text only. A suffix can contain many more paths.
+    static func changeDirectory(_ text: String) -> (url: URL, span: NSRange)? {
+        guard text.utf16.count <= 4096, !text.contains("\n"),
+              let match = cd.firstMatch(in: text, range: NSRange(location: 0, length: text.utf16.count))
+        else { return nil }
+        let span = match.range(at: 1)
+        let raw = (text as NSString).substring(with: span)
+        let literal = raw.replacingOccurrences(of: "\\ ", with: " ")
+        guard literal.hasPrefix("/") || literal.hasPrefix("~/"), !literal.hasPrefix("//"),
+              !literal.contains("$"), !literal.contains("\u{60}") else { return nil }
+        let path = (literal as NSString).expandingTildeInPath
+        let url = URL(fileURLWithPath: path)
+        guard destination(url) == .folder else { return nil }
+        return (url, span)
+    }
+
+    private static let cd = try! NSRegularExpression(
+        pattern: #"^\s*(?:command\s*=\s*|\$\s+)?cd\s+(?:--\s+)?["']?((?:~/|/)[^"';&|\r\n]*?)(?:["']|\s*(?:&&|\|\||;|\||$))"#)
+
+    static func commandHit(_ text: String, point: CGPoint, frame: CGRect?,
+                           bounds: (NSRange) -> CGRect?) -> URL? {
+        guard let target = changeDirectory(text) else { return nil }
+        if let box = bounds(target.span), !box.isEmpty, box != frame {
+            return box.contains(point) ? target.url : nil
+        }
+        // Single-line monospace labels can be clipped by CSS. Do not scale the
+        // full hidden command down to the width of its visible container.
+        guard let frame, frame.contains(point), frame.height > 0 else { return nil }
+        let advance = frame.width / CGFloat(text.utf16.count)
+        let cell = advance < frame.height * 0.32 || advance > frame.height * 0.65
+            ? frame.height * 0.44 : advance
+        let position = (point.x - frame.minX) / cell
+        return position >= CGFloat(target.span.location) && position < CGFloat(NSMaxRange(target.span))
+            ? target.url : nil
     }
 
     // Accessibility offsets are UTF-16. Only consider paths containing the pointer.

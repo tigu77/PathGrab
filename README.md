@@ -2,7 +2,7 @@
 
 Drag a file straight from its path in text. 경로 위에 마우스를 올리고 키를 누른 뒤, 파일명이 뜨면 그대로 끌어 놓으세요.
 
-**0.1.4 · Experimental** — macOS and Windows. System-wide activation, with text recognition limited by each app's accessibility support. No plug-ins, clipboard watcher, screenshots, history or analytics.
+**0.1.5 · Experimental** — macOS and Windows. System-wide activation, with text recognition limited by each app's accessibility support. No plug-ins, clipboard watcher, screenshots, history or analytics.
 
 | Platform | Hold while hovering | Example |
 | --- | --- | --- |
@@ -48,7 +48,7 @@ The Mac build is ad hoc signed. Neither build has a distribution certificate. Re
 
 - While the key is held, PathGrab asks macOS Accessibility or Windows UI Automation for text under the pointer. On macOS, PathGrab requests the Chrome accessibility tree when hovering in Chrome. It checks candidate paths for existence and offers a native file drag. The receiving app handles the drop.
 - macOS recognizes absolute paths, home paths and local file URLs. Windows recognizes drive-letter paths with backslashes. Relative paths, UNC paths and text inside images are outside this version's scope. Mounted drives can trigger filesystem access.
-- Single-line paths work best. Some terminals, browser views, elevated windows and custom text surfaces expose insufficient data. A standalone static label may work even when character positions are unavailable. Long lines and ambiguous punctuation can prevent detection or change the match.
+- Single-line paths work best. Some terminals, browser views, elevated windows and custom text surfaces expose insufficient data. A standalone static label may work even when character positions are unavailable. For single-line cd commands without character bounds, PathGrab estimates positions from the label width and height. Long lines and ambiguous punctuation can prevent detection or change the match.
 - Manual check: paste the full path of a disposable file into TextEdit or Notepad. Drag to a second folder, verify the original remains, then repeat with a folder. Check cancellation with Escape and a nonexistent path. Test moves separately with duplicates only.
 
 [MIT License](LICENSE)

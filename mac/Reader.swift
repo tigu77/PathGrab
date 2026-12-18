@@ -17,6 +17,32 @@ private func range(_ value: CFTypeRef?) -> CFRange? {
     return r
 }
 
+private func box(_ value: CFTypeRef?) -> CGRect? {
+    guard let value, CFGetTypeID(value) == AXValueGetTypeID() else { return nil }
+    var rect = CGRect.zero
+    return AXValueGetValue(value as! AXValue, .cgRect, &rect) ? rect : nil
+}
+
+private func labelFrame(_ element: AXUIElement) -> CGRect? {
+    if let rect = box(read(element, "AXFrame")), !rect.isEmpty { return rect }
+    var origin = CGPoint.zero
+    var size = CGSize.zero
+    guard let p = read(element, "AXPosition"), CFGetTypeID(p) == AXValueGetTypeID(),
+          let s = read(element, "AXSize"), CFGetTypeID(s) == AXValueGetTypeID(),
+          AXValueGetValue(p as! AXValue, .cgPoint, &origin),
+          AXValueGetValue(s as! AXValue, .cgSize, &size) else { return nil }
+    return CGRect(origin: origin, size: size)
+}
+
+private func commandAt(_ element: AXUIElement, _ text: String, _ point: CGPoint) -> URL? {
+    guard text.contains("cd ") else { return nil }
+    return Path.commandHit(text, point: point, frame: labelFrame(element)) { span in
+        var r = CFRange(location: span.location, length: span.length)
+        guard let arg = AXValueCreate(.cfRange, &r) else { return nil }
+        return box(read(element, "AXBoundsForRange", arg))
+    }
+}
+
 func lookup(_ point: CGPoint) -> URL? {
     var hit: AXUIElement?
     let system = AXUIElementCreateSystemWide()
@@ -48,6 +74,12 @@ func lookup(_ point: CGPoint) -> URL? {
             for key in ["AXValue", "AXTitle", "AXDescription"] {
                 guard let s = read(element, key) as? String else { continue }
                 if let url = Path.label(s, offset: cursor?.location) { return url }
+                if let url = commandAt(element, s, point) { return url }
+            }
+        }
+        if role == "AXGroup" || role == "AXButton" {
+            for key in ["AXTitle", "AXDescription", "AXValue"] {
+                if let s = read(element, key) as? String, let url = commandAt(element, s, point) { return url }
             }
         }
         guard let parent = read(element, "AXParent"), CFGetTypeID(parent) == AXUIElementGetTypeID() else { break }

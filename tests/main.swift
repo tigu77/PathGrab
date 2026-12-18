@@ -1,3 +1,4 @@
+import CoreGraphics
 import Foundation
 let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
 try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
@@ -26,4 +27,14 @@ precondition(Path.label(" \u{200B}\(file.path)\n", offset: nil)?.path == file.pa
 precondition(Path.label("PDF: \(file.path)", offset: 6)?.path == file.path)
 precondition(Path.label("PDF: \(file.path)", offset: nil) == nil)
 precondition(Path.label(file.path, offset: 9999)?.path == file.path)
-print("16 checks passed")
+let cmd = "command=cd \(root.path) && ls -la && which tool"
+let frame = CGRect(x: 14, y: 10, width: cmd.utf16.count*7, height: 16)
+let middle = CGPoint(x: 230, y: 18)
+precondition(Path.commandHit(cmd, point: middle, frame: frame) { _ in nil }?.path == root.path)
+precondition(Path.commandHit(cmd, point: .init(x: 18, y: 12), frame: frame) { _ in nil } == nil)
+precondition(Path.commandHit(cmd, point: middle, frame: frame) { _ in CGRect(x: 300,y: 10,width: 200,height: 16) } == nil)
+precondition(Path.changeDirectory("cd '\(root.path)' && ls")?.url.path == root.path)
+precondition(Path.changeDirectory("cd \(file.path)") == nil)
+precondition(Path.changeDirectory("cd \(root.path)/missing && ls") == nil)
+precondition(Path.commandHit(cmd + String(repeating: " argument",count: 50), point: middle, frame:frame) { _ in nil }?.path == root.path)
+print("23 checks passed")
