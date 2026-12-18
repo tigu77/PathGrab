@@ -43,18 +43,48 @@ private func commandAt(_ element: AXUIElement, _ text: String, _ point: CGPoint)
     }
 }
 
-private func terminalPath(_ element: AXUIElement, index: Int) -> (resolved: Bool, url: URL?) {
-    guard let count = read(element, "AXNumberOfCharacters") as? NSNumber,
-          index >= 0, index < count.intValue else { return (false,nil) }
-    let lower = max(0, index-2048)
-    var span = CFRange(location: lower, length: min(count.intValue, index+2048)-lower)
-    guard let arg = AXValueCreate(.cfRange, &span),
-          let buffer = read(element, "AXStringForRange", arg) as? String else { return (false,nil) }
-    var directory: URL?
-    if let window = read(element, "AXWindow"), CFGetTypeID(window) == AXUIElementGetTypeID() {
-        directory = Path.terminalDirectory(read(window as! AXUIElement, "AXDocument") as? String)
+// Character offsets and ranges are UTF-16. Read across visual rows before
+// asking for a single display row, which can be a valid but unrelated folder.
+private func textAtPointer(_ element: AXUIElement, index: Int) -> (String, Int)? {
+    guard index >= 0, index < Int.max - 4097 else { return nil }
+    var limit = (read(element, "AXNumberOfCharacters") as? NSNumber)?.intValue
+    if limit == nil, let visible = range(read(element, "AXVisibleCharacterRange")),
+       visible.length > 0, visible.location <= index, visible.length < Int.max-visible.location {
+        limit = visible.location + visible.length
     }
-    return (true, Path.terminalLine(buffer, at: index-lower, directory: directory))
+    if let count = limit, index < count {
+        var readRange = false
+        for radius in [256, 2049] {
+            let lower = max(0, index - radius)
+            let upper = min(count, index + radius)
+            var span = CFRange(location: lower, length: upper - lower)
+            guard let arg = AXValueCreate(.cfRange, &span),
+                  let buffer = read(element, "AXStringForRange", arg) as? String,
+                  buffer.utf16.count == span.length else { break }
+            readRange = true
+            if let row = Path.logicalLine(buffer, at: index-lower,
+                                          clippedStart: lower > 0, clippedEnd: upper < count) {
+                return row
+            }
+            if lower == 0 && upper == count { break }
+        }
+        // Never replace a clipped or empty logical line with a partial path.
+        if readRange { return nil }
+    }
+    // Some providers implement only single-line queries.
+    guard let line = read(element, "AXLineForIndex", index as NSNumber) as? NSNumber,
+          let span = read(element, "AXRangeForLine", line),
+          let bounds = range(span), bounds.length > 0, bounds.length <= 4096,
+          let text = read(element, "AXStringForRange", span) as? String else { return nil }
+    return Path.logicalLine(text, at: index - bounds.location)
+}
+
+private func workingDirectory(_ element: AXUIElement) -> URL? {
+    if let directory = Path.terminalDirectory(read(element, "AXDocument") as? String) {
+        return directory
+    }
+    guard let window = read(element, "AXWindow"), CFGetTypeID(window) == AXUIElementGetTypeID() else { return nil }
+    return Path.terminalDirectory(read(window as! AXUIElement, "AXDocument") as? String)
 }
 
 func lookup(_ point: CGPoint) -> URL? {
@@ -66,30 +96,26 @@ func lookup(_ point: CGPoint) -> URL? {
     guard var element = hit, let pos = AXValueCreate(.cgPoint, &p) else { return nil }
     var pid: pid_t = 0
     AXUIElementGetPid(element, &pid)
-    let bundle = NSRunningApplication(processIdentifier: pid)?.bundleIdentifier
-    if bundle == "com.google.Chrome" {
-        let chrome = AXUIElementCreateApplication(pid)
-        AXUIElementSetMessagingTimeout(chrome, 0.15)
-        if (read(chrome, "AXManualAccessibility") as? Bool) != true {
-            AXUIElementSetAttributeValue(chrome, "AXManualAccessibility" as CFString, kCFBooleanTrue)
-        }
+    // Some providers expose the text tree only after an explicit request.
+    let provider = AXUIElementCreateApplication(pid)
+    AXUIElementSetMessagingTimeout(provider, 0.15)
+    var writable = DarwinBoolean(false)
+    let flag = "AXManualAccessibility" as CFString
+    if AXUIElementIsAttributeSettable(provider, flag, &writable) == .success,
+       writable.boolValue, (read(provider, "AXManualAccessibility") as? Bool) != true {
+        AXUIElementSetAttributeValue(provider, flag, kCFBooleanTrue)
     }
     for _ in 0..<6 {
         AXUIElementSetMessagingTimeout(element, 0.15)
         if read(element, "AXSubrole") as? String == "AXSecureTextField" { return nil }
         let cursor = range(read(element, "AXRangeForPosition", pos))
-        if bundle == "com.apple.Terminal", let cursor,
-           read(element, "AXRole") as? String == "AXTextArea" {
-            let result = terminalPath(element, index: cursor.location)
-            if result.resolved { return result.url }
-        }
-        if let cursor,
-           let line = read(element, "AXLineForIndex", cursor.location as NSNumber),
-           let span = read(element, "AXRangeForLine", line),
-           let bounds = range(span), bounds.length <= 4096,
-           let s = read(element, "AXStringForRange", span) as? String,
-           let url = Path.find(s, at: cursor.location - bounds.location) { return url }
         let role = read(element, "AXRole") as? String
+        if let cursor, let (line, offset) = textAtPointer(element, index: cursor.location) {
+            if let url = Path.find(line, at: offset) { return url }
+            if line.contains("/"), let directory = workingDirectory(element),
+               let url = Path.find(line, at: offset, relativeTo: directory) { return url }
+            if role == "AXTextArea" { return nil }
+        }
         if role == "AXStaticText" || role == "AXLink" || role == "AXCode" {
             for key in ["AXValue", "AXTitle", "AXDescription"] {
                 guard let s = read(element, key) as? String else { continue }

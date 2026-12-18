@@ -74,15 +74,17 @@ enum Path {
         return URL(fileURLWithPath: url.path, isDirectory: true)
     }
 
-    // Terminal's visual rows may split a single path. Respect actual line breaks.
-    static func terminalLine(_ buffer: String, at offset: Int, directory: URL?) -> URL? {
+    // A clipped buffer edge is not proof of a path boundary.
+    static func logicalLine(_ buffer: String, at offset: Int, clippedStart: Bool = false,
+                            clippedEnd: Bool = false) -> (String, Int)? {
         let ns = buffer as NSString
         guard offset >= 0, offset < ns.length else { return nil }
         var start = 0, end = 0
         ns.getLineStart(&start, end: nil, contentsEnd: &end, for: NSRange(location: offset,length: 1))
-        guard offset < end else { return nil }
+        guard offset < end, !(clippedStart && start == 0),
+              !(clippedEnd && end == ns.length) else { return nil }
         let line = ns.substring(with: NSRange(location: start,length: end-start))
-        return find(line, at: offset-start, relativeTo: directory)
+        return (line, offset-start)
     }
 
     private static let relativeStarts = try! NSRegularExpression(

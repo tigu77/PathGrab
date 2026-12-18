@@ -45,7 +45,7 @@ try Data().write(to: nested)
 func terminal(_ line: String, _ marker: String, _ expected: URL?, base: URL? = root) {
     let buffer = "unrelated line\n" + line + "\nother output"
     let i = (buffer as NSString).range(of: marker).location
-    precondition(Path.terminalLine(buffer, at: i, directory: base)?.path == expected?.path, line)
+    precondition(Path.logicalLine(buffer, at: i).flatMap { Path.find($0.0, at: $0.1, relativeTo: base) }?.path == expected?.path, line)
 }
 terminal("ls ./sample/hello.txt","hello",nested)
 terminal("sample/hello.txt","sample",nested)
@@ -59,4 +59,18 @@ terminal("cat \(nested.path)","cat",nil)
 terminal("sample/\nhello.txt","hello",nil)
 precondition(Path.terminalDirectory(root.absoluteString)?.path == root.path)
 precondition(Path.terminalDirectory("file://foreign.invalid/tmp/") == nil)
-print("35 checks passed")
+
+let longDir = root.appendingPathComponent(String(repeating: "segment/",count:45))
+try FileManager.default.createDirectory(at: longDir, withIntermediateDirectories:true)
+let wrapped = longDir.appendingPathComponent("wrapped.txt")
+try Data().write(to: wrapped)
+let output = "📄  " + wrapped.path + "\r\nnext line"
+for position in [5, 80, 160, 240, 320, (output as NSString).range(of: "wrapped").location] {
+    let row = Path.logicalLine(output, at:position)!
+    precondition(Path.find(row.0, at:row.1)?.path == wrapped.path)
+}
+precondition(Path.logicalLine(root.path, at:3, clippedEnd:true) == nil)
+precondition(Path.logicalLine(root.path, at:3, clippedStart:true) == nil)
+precondition(Path.logicalLine("a\r\nb", at:1) == nil)
+precondition(Path.logicalLine("a\nb\nc", at:2, clippedStart:true, clippedEnd:true)?.0 == "b")
+print("45 checks passed")
