@@ -34,15 +34,6 @@ private func labelFrame(_ element: AXUIElement) -> CGRect? {
     return CGRect(origin: origin, size: size)
 }
 
-private func commandAt(_ element: AXUIElement, _ text: String, _ point: CGPoint) -> URL? {
-    guard text.contains("cd ") else { return nil }
-    return Path.commandHit(text, point: point, frame: labelFrame(element)) { span in
-        var r = CFRange(location: span.location, length: span.length)
-        guard let arg = AXValueCreate(.cfRange, &r) else { return nil }
-        return box(read(element, "AXBoundsForRange", arg))
-    }
-}
-
 // Character offsets and ranges are UTF-16. Read across visual rows before
 // asking for a single display row, which can be a valid but unrelated folder.
 private func textAtPointer(_ element: AXUIElement, index: Int) -> (String, Int)? {
@@ -142,56 +133,53 @@ func lookup(_ point: CGPoint) -> URL? {
        writable.boolValue, (read(provider, "AXManualAccessibility") as? Bool) != true {
         AXUIElementSetAttributeValue(provider, flag, kCFBooleanTrue)
     }
-    var surface: CGRect?
-    var searchSiblings = false
-    var metadata: String?
-    var visiblePath = false
-    var budget = 72
+    var search = PathLookup(point)
+    var canvas: CGRect?
+    var ancestors = [AXUIElement]()
     for depth in 0..<8 {
         AXUIElementSetMessagingTimeout(element, 0.15)
         if read(element, "AXSubrole") as? String == "AXSecureTextField" { return nil }
         let role = read(element, "AXRole") as? String
-        var cursor = range(read(element, "AXRangeForPosition", pos))
-        if role == "AXStaticText", cursor?.location == 0,
-           Path.labelOffset(0, frame: labelFrame(element), point: point) == nil { cursor = nil }
-        if depth == 0 {
-            searchSiblings = role == "AXImage" || role == "AXCanvas"
-            if let frame = labelFrame(element), frame.contains(point) { surface = frame }
-        }
-        if depth > 0 && searchSiblings && depth <= 5 && budget > 0,
-           let url = adjacentText(element, point: point, canvas: surface, depth: 6, budget: &budget) {return url}
-        if let cursor, let (line, offset) = textAtPointer(element, index: cursor.location) {
-            if let url = Path.find(line, at: offset) { return url }
-            if line.contains("/"), let directory = workingDirectory(element),
-               let url = Path.find(line, at: offset, relativeTo: directory) { return url }
+        if depth == 0, role == "AXImage" || role == "AXCanvas" { canvas = labelFrame(element) }
+        if canvas != nil, (1...5).contains(depth) { ancestors.append(element) }
+
+        let isLabel = role == "AXStaticText" || role == "AXLink" || role == "AXCode"
+        let container = role == "AXGroup" || role == "AXButton"
+        let frame = isLabel || (container && depth <= 2 && search.needsMetadata) ? labelFrame(element) : nil
+        let index = range(read(element, "AXRangeForPosition", pos))?.location
+        let cursor = isLabel ? Path.labelOffset(index, frame: frame, point: point) : index
+        if let cursor, let (line, offset) = textAtPointer(element, index: cursor) {
+            if let url = search.line(line, at: offset, directory: workingDirectory(element)) { return url }
             if role == "AXTextArea" { return nil }
         }
-        if role == "AXStaticText" || role == "AXLink" || role == "AXCode" {
+        if isLabel || container {
             for key in ["AXValue", "AXTitle", "AXDescription"] {
-                guard let s = read(element, key) as? String else { continue }
-                if s.contains("/") { visiblePath = true }
-                if let url = Path.label(s, offset: cursor?.location) { return url }
-                if let url = commandAt(element, s, point) { return url }
-                if cursor == nil, let frame = labelFrame(element), frame.height < 60,
-                   let url = Path.atPoint(s, box: frame, point: point) { return url }
+                guard let text = read(element, key) as? String, text.contains("/"),
+                      isLabel || text.contains("cd ") else { continue }
+                let target = search.label(text, offset: cursor, frame: frame ?? labelFrame(element)) { span in
+                    var r = CFRange(location: span.location, length: span.length)
+                    guard let arg = AXValueCreate(.cfRange, &r) else { return nil }
+                    return box(read(element, "AXBoundsForRange", arg))
+                }
+                if let target { return target }
             }
         }
-        if role == "AXGroup" || role == "AXButton" {
-            for key in ["AXTitle", "AXDescription", "AXValue"] {
-                if let s = read(element, key) as? String, let url = commandAt(element, s, point) { return url }
-            }
-        }
-        // Visible path text takes priority over any hidden target.
-        if depth <= 2, !visiblePath, let frame = labelFrame(element), frame.contains(point) {
+        if depth <= 2, search.needsMetadata, let frame, frame.contains(point) {
             if role == "AXLink", let target = read(element, "AXURL") {
-                metadata = (target as? URL)?.absoluteString ?? (target as? String)
-            } else if metadata == nil, frame.height <= 80,
-                      role == "AXStaticText" || role == "AXGroup" || role == "AXButton" {
-                if let help = read(element, "AXHelp") as? String, !help.isEmpty { metadata = help }
+                search.remember(link: (target as? URL)?.absoluteString ?? (target as? String))
+            } else if frame.height <= 80, isLabel || container {
+                search.remember(help: read(element, "AXHelp") as? String)
             }
         }
         guard let parent = read(element, "AXParent"), CFGetTypeID(parent) == AXUIElementGetTypeID() else { break }
         element = parent as! AXUIElement
     }
-    return visiblePath ? nil : metadata.flatMap(Path.localTarget)
+    // Only canvas providers pay for a bounded search of nearby accessible rows.
+    var budget = 72
+    for ancestor in ancestors where budget > 0 {
+        if let url = adjacentText(ancestor, point: point, canvas: canvas, depth: 6, budget: &budget) {
+            return url
+        }
+    }
+    return search.fallback()
 }

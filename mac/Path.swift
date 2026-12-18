@@ -21,11 +21,12 @@ enum Path {
         let index = Int((point.y - canvas.minY) * CGFloat(count) / canvas.height)
         guard index < count, let current = row(index), current.width > 0,
               point.x - canvas.minX < current.width else { return nil }
+        guard current.text.utf16.count <= 4096 else { return nil }
         var offset = Int((point.x - canvas.minX) * CGFloat(current.text.utf16.count) / current.width)
         var line = current.text
         var first = index, last = index, width = current.width
         while first > 0, let previous = row(first - 1), abs(previous.width - canvas.width) <= 1 {
-            guard last - first < 12 else { return nil }
+            guard last - first < 12, previous.text.utf16.count + line.utf16.count <= 4096 else { return nil }
             first -= 1
             line = previous.text + line
             offset += previous.text.utf16.count
@@ -34,6 +35,7 @@ enum Path {
             guard last + 1 < count, last - first < 12 else { return nil }
             last += 1
             guard let next = row(last) else { break }
+            guard next.text.utf16.count + line.utf16.count <= 4096 else { return nil }
             line += next.text
             width = next.width
         }
@@ -69,12 +71,12 @@ enum Path {
     }
 
     static func labelOffset(_ index: Int?, frame: CGRect?, point: CGPoint) -> Int? {
-        // Chromium may report position zero everywhere on a static label.
+        // Some providers report position zero everywhere on a static label.
         guard index == 0, let frame, point.x > frame.minX + frame.height else { return index }
         return nil
     }
 
-    // Chromium may expose an entire inline code span without a character range.
+    // A provider may expose an entire inline label without a character range.
     static func label(_ text: String, offset: Int?) -> URL? {
         guard text.utf16.count <= 4096 else { return nil }
         if let offset, let url = find(text, at: offset) { return url }
@@ -148,6 +150,8 @@ enum Path {
         return (line, offset-start)
     }
 
+    private static let starts = try! NSRegularExpression(pattern: #"(?<![\p{L}\p{N}._~:/\\-])(?:file:///|~/|/)(?!/)"#)
+    private static let ends = try! NSRegularExpression(pattern: #"[\s"'<>\x60,;:!?\)\]\}。]|\.(?=\s|$)|$"#)
     private static let relativeStarts = try! NSRegularExpression(
         pattern: #"(?<![^\s"'(\[={\x60])(?:\.\.?/|[\p{L}\p{N}._+@-]+/)(?!/)"#)
 
@@ -155,8 +159,6 @@ enum Path {
     static func find(_ line: String, at offset: Int, relativeTo directory: URL? = nil) -> URL? {
         let text = line as NSString
         guard offset >= 0, offset < text.length, text.length <= 4096 else { return nil }
-        let starts = try! NSRegularExpression(pattern: #"(?<![\p{L}\p{N}._~:/\\-])(?:file:///|~/|/)(?!/)"#)
-        let ends = try! NSRegularExpression(pattern: #"[\s"'<>\x60,;:!?\)\]\}。]|\.(?=\s|$)|$"#)
         let range = NSRange(location: 0, length: text.length)
         let stops = ends.matches(in: line, range: range).map { $0.range.location }
         var budget = 64
@@ -189,5 +191,48 @@ enum Path {
             }
         }
         return nil
+    }
+}
+
+// One short-lived lookup per pointer sample. Only explicit local targets may
+// supply a result when visible text has no path. Never redirect a missing path.
+struct PathLookup {
+    let point: CGPoint
+    private var sawPath = false
+    private var link: String?
+    private var help: String?
+
+    init(_ point: CGPoint) { self.point = point }
+
+    mutating func line(_ text: String, at offset: Int, directory: @autoclosure () -> URL?) -> URL? {
+        guard text.contains("/") else { return nil }
+        sawPath = true
+        if let file = Path.find(text, at: offset) { return file }
+        guard let base = directory() else { return nil }
+        return Path.find(text, at: offset, relativeTo: base)
+    }
+
+    mutating func label(_ text: String, offset: Int?, frame: CGRect?,
+                        bounds: (NSRange) -> CGRect?) -> URL? {
+        guard text.utf16.count <= 4096, text.contains("/") else { return nil }
+        sawPath = true
+        if let file = Path.label(text, offset: offset) { return file }
+        if text.contains("cd "), let file = Path.commandHit(text, point: point, frame: frame, bounds: bounds) {
+            return file
+        }
+        guard offset == nil, let frame, frame.height < 60 else { return nil }
+        return Path.atPoint(text, box: frame, point: point)
+    }
+
+    var needsMetadata: Bool { !sawPath && link == nil }
+
+    mutating func remember(link: String? = nil, help: String? = nil) {
+        if self.link == nil, let link, !link.isEmpty { self.link = link }
+        if self.help == nil, let help, !help.isEmpty { self.help = help }
+    }
+
+    func fallback() -> URL? {
+        guard !sawPath, let target = link ?? help else { return nil }
+        return Path.localTarget(target)
     }
 }

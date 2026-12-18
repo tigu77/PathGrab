@@ -47,6 +47,7 @@ static class PopupTests
             var longDir = dir.CreateSubdirectory(new string('a',70) + @"\프로젝트 자료");
             var file = Path.Combine(longDir.FullName, "분기 보고서.txt");
             File.WriteAllText(file,"Test");
+            LookupTests.Check();
             WrappedPaths.Check(file);
             popup.CheckPopup(file);
             popup.CheckPopup(longDir.FullName + Path.DirectorySeparatorChar);

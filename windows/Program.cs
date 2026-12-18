@@ -1,10 +1,7 @@
 using System;
 using System.Drawing;
 using System.IO;
-using System.Text.RegularExpressions;
 using System.Threading.Tasks;
-using System.Windows.Automation;
-using System.Windows.Automation.Text;
 using System.Windows.Forms;
 
 sealed partial class Grab : Form
@@ -50,46 +47,6 @@ sealed partial class Grab : Form
     protected override CreateParams CreateParams {
         get { var cp = base.CreateParams; cp.ExStyle |= 0x08000000; return cp; }
     }
-    static string? Lookup(Point point)
-    {
-        var p = new System.Windows.Point(point.X,point.Y);
-        var el = AutomationElement.FromPoint(p);
-        for (int i=0; i<4 && el != null; i++, el=TreeWalker.ControlViewWalker.GetParent(el))
-        {
-            if (el.Current.IsPassword) return null;
-            if (el.TryGetCurrentPattern(TextPattern.Pattern, out var obj))
-            {
-                var cursor = ((TextPattern)obj).RangeFromPoint(p);
-                return FromRange(cursor);
-            }
-            if (el.Current.ControlType == ControlType.Text) {
-                string name = el.Current.Name;
-                if (Find(name,0) is string full && full == name) return full;
-            }
-        }
-        return null;
-    }
-
-    internal static string? Find(string text,int offset)
-    {
-        if (offset < 0 || text.Length > 4096) return null;
-        int budget = 64;
-        foreach (Match start in Regex.Matches(text, @"(?<![\w:/\\])[A-Za-z]:\\"))
-        {
-            if (start.Index > offset) break;
-            for (int end=text.Length; end>offset && end>start.Index+3; end--)
-            {
-                if (end < text.Length && !char.IsWhiteSpace(text[end]) &&
-                    !"'\"<>),;:]}!?.\u0060".Contains(text[end])) continue;
-                if (--budget < 0) return null;
-                string path = text[start.Index..end];
-                if (path.EndsWith(' ') || path.EndsWith('.') || path[2..].IndexOfAny([':', '/', '"', '<', '>', '|', '\r', '\n']) >= 0) continue;
-                if (File.Exists(path) || Directory.Exists(path)) return path;
-            }
-        }
-        return null;
-    }
-
     async void Tick()
     {
         if (dragging || down != null || copy.Capture) return;

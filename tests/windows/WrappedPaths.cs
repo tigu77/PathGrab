@@ -10,8 +10,8 @@ static class WrappedPaths
 {
     static string? Resolve(string text, int position)
     {
-        var row = Grab.LogicalLine(text[..position], text[position..], false, false);
-        return row is { } span ? Grab.Find(span.Text, span.Offset) : null;
+        var row = PathLookup.LogicalLine(text[..position], text[position..], false, false);
+        return row is { } span ? PathLookup.Find(span.Text, span.Offset) : null;
     }
 
     public static void Check(string file)
@@ -25,8 +25,8 @@ static class WrappedPaths
             if (Resolve(split, 3) != null || Resolve(split, split.Length-1) != null)
                 throw new Exception("Joined across a line break");
         }
-        if (Grab.LogicalLine(parent, "", false, true) != null ||
-            Grab.LogicalLine("", file, true, false) != null ||
+        if (PathLookup.LogicalLine(parent, "", false, true) != null ||
+            PathLookup.LogicalLine("", file, true, false) != null ||
             Resolve(parent, 5) != parent) throw new Exception("Incorrect handling of path boundaries");
         Console.WriteLine("All offsets, real breaks, folders and clipping passed");
 
@@ -53,7 +53,7 @@ static class WrappedPaths
                 var pattern = (TextPattern)el.GetCurrentPattern(TextPattern.Pattern);
                 foreach (var point in points) {
                     var range = pattern.RangeFromPoint(point);
-                    var result = Grab.FromRange(range);
+                    var result = Grab.FromRange(range, new PathLookup());
                     if (result != file) throw new Exception($"UIA lookup failed at {point}: {result}");
                 }
             });
