@@ -5,6 +5,8 @@ using System.Windows.Forms;
 
 sealed partial class Grab
 {
+    internal Grab() : this(new ToolStripMenuItem(), OcrItem()) { }
+
     internal void CheckPopup(string path)
     {
         Configure(path);

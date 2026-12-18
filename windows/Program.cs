@@ -6,10 +6,12 @@ using System.Windows.Forms;
 
 sealed partial class Grab : Form
 {
-    readonly Timer timer = new() { Interval = 80 };
-    readonly ToolStripMenuItem moves = new("Allow moves") { CheckOnClick = true };
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    static extern short GetKeyState(int key);
+    static bool CtrlHeld => GetKeyState((int)Keys.ControlKey) < 0;
+    readonly ToolStripMenuItem moves, ocr;
     const string SettingsKey = @"HKEY_CURRENT_USER\Software\PathGrab";
-    readonly ToolStripMenuItem ocr = new("Screen text recognition (OCR)") {
+    static ToolStripMenuItem OcrItem() => new("Screen text recognition (OCR)") {
         CheckOnClick = true,
         Checked = Microsoft.Win32.Registry.GetValue(SettingsKey, "OcrFallback", 1) is null or 1,
         ToolTipText = "Read a small area around the pointer locally only when normal lookup fails."
@@ -26,30 +28,46 @@ sealed partial class Grab : Form
     {
         Application.EnableVisualStyles();
         using var appIcon = Icon.ExtractIcon(Application.ExecutablePath, 0, SystemInformation.SmallIconSize.Width);
-        using var grab = new Grab { Icon = appIcon };
+        Grab? grab = null;
+        var moves = new ToolStripMenuItem("Allow moves") { CheckOnClick = true };
+        var ocr = OcrItem();
         using var menu = new ContextMenuStrip();
         menu.Items.Add("Hold Ctrl to drag or copy a path").Enabled = false;
-        menu.Items.Add(grab.moves);
-        menu.Items.Add(grab.ocr);
-        grab.ocr.CheckedChanged += (_, _) => {
-            grab.generation++;
-            grab.lastOcr = null;
-            grab.ocr.Text = "Screen text recognition (OCR)";
-            Microsoft.Win32.Registry.SetValue(SettingsKey, "OcrFallback", grab.ocr.Checked ? 1 : 0);
+        menu.Items.Add(moves);
+        menu.Items.Add(ocr);
+        ocr.CheckedChanged += (_, _) => {
+            if (grab != null) { grab.generation++; grab.lastOcr = null; }
+            ocr.Text = "Screen text recognition (OCR)";
+            Microsoft.Win32.Registry.SetValue(SettingsKey, "OcrFallback", ocr.Checked ? 1 : 0);
         };
         menu.Items.Add("Quit", null, (_, _) => Application.Exit());
         using var tray = new NotifyIcon {
-            Icon = grab.Icon, Text = "PathGrab", ContextMenuStrip = menu, Visible = true
+            Icon = appIcon, Text = "PathGrab", ContextMenuStrip = menu, Visible = true
         };
-        _ = grab.Handle;
-        grab.timer.Tick += (_, _) => grab.Tick();
-        grab.timer.Start();
+        // Keep the original sampling interval. Create the popup only on first Ctrl.
+        using var timer = new Timer { Interval = 80 };
+        bool active = false;
+        timer.Tick += (_, _) => {
+            bool held = CtrlHeld;
+            if (!held && !active) return;
+            if (grab == null) {
+                grab = new Grab(moves, ocr) { Icon = appIcon };
+                _ = grab.Handle;
+            }
+            if (grab.dragging || grab.down != null || grab.copy.Capture) return;
+            active = held;
+            grab.Tick(held);
+        };
+        timer.Start();
         Application.Run();
-        grab.timer.Dispose();
+        timer.Stop();
+        grab?.Dispose();
     }
 
-    internal Grab()
+    internal Grab(ToolStripMenuItem moves, ToolStripMenuItem ocr)
     {
+        this.moves = moves;
+        this.ocr = ocr;
         FormBorderStyle = FormBorderStyle.None;
         ShowInTaskbar = false;
         StartPosition = FormStartPosition.Manual;
@@ -62,10 +80,9 @@ sealed partial class Grab : Form
     protected override CreateParams CreateParams {
         get { var cp = base.CreateParams; cp.ExStyle |= 0x08000000; return cp; }
     }
-    async void Tick()
+    async void Tick(bool held)
     {
-        if (dragging || down != null || copy.Capture) return;
-        if (!ModifierKeys.HasFlag(Keys.Control) || MouseButtons != MouseButtons.None) {
+        if (!held || MouseButtons != MouseButtons.None) {
             if (Visible) Hide();
             if (anchor != null) generation++;
             anchor = lastOcr = null;
@@ -80,7 +97,7 @@ sealed partial class Grab : Form
         checkedAt = Environment.TickCount64;
         int ticket = generation;
         bool Current() => !IsDisposed && ticket == generation && anchor == p && Cursor.Position == p &&
-            ModifierKeys.HasFlag(Keys.Control) && MouseButtons == MouseButtons.None;
+            CtrlHeld && MouseButtons == MouseButtons.None;
         busy = true;
         Rectangle surface = default;
         string? result;

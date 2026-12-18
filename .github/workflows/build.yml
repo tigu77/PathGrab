@@ -25,3 +25,14 @@ jobs:
           name: popup-preview
           path: preview-*.png
           if-no-files-found: error
+      - uses: actions/checkout@v4
+        if: github.ref == 'refs/heads/test/optional-ocr'
+        with:
+          ref: d555c71e66f363ce83d54711484643877eadb8e2
+          path: baseline
+      - name: Compare idle resource use
+        if: github.ref == 'refs/heads/test/optional-ocr'
+        run: |
+          dotnet publish baseline/windows -c Release -r win-x64 --self-contained true -p:DebugType=None -o build/before
+          dotnet publish windows -c Release -r win-x64 --self-contained true -p:DebugType=None -o build/after
+          ./tests/windows/Idle.ps1
