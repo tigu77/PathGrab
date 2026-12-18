@@ -87,6 +87,43 @@ private func workingDirectory(_ element: AXUIElement) -> URL? {
     return Path.terminalDirectory(read(window as! AXUIElement, "AXDocument") as? String)
 }
 
+// Some renderers return a canvas at the pointer and separate accessible
+// labels under a sibling. Limit traversal to the hit area and a small budget.
+private func adjacentText(_ root: AXUIElement, point: CGPoint, canvas: CGRect?, depth: Int,
+                          budget: inout Int) -> URL? {
+    guard depth > 0, budget > 0 else { return nil }
+    var children: CFArray?
+    guard AXUIElementCopyAttributeValues(root, "AXChildren" as CFString, 0, 48, &children) == .success,
+          let list = children as? [AXUIElement] else {return nil}
+    for child in list {
+        guard budget > 0 else {break}
+        budget -= 1
+        guard let frame = labelFrame(child), frame.insetBy(dx: -48, dy: -24).contains(point),
+              read(child, "AXSubrole") as? String != "AXSecureTextField" else { continue }
+        let role = read(child, "AXRole") as? String
+        if role == "AXList", let canvas, abs(frame.width - canvas.width) <= 2,
+           abs(frame.height - canvas.height) <= 2, abs(frame.minX - canvas.minX) < 48,
+           abs(frame.minY - canvas.minY) < 24,
+           let rows = read(child, "AXChildren") as? [AXUIElement], !rows.isEmpty,
+           (7...60).contains(frame.height / CGFloat(rows.count)) {
+            return Path.gridPath(point: point, canvas: canvas, count: rows.count) { i in
+                let group = rows[i]
+                guard let bounds = labelFrame(group), abs(bounds.minX - frame.minX) <= 2,
+                      read(group, "AXSubrole") as? String != "AXSecureTextField",
+                      let labels = read(group, "AXChildren") as? [AXUIElement], labels.count == 1,
+                      read(labels[0], "AXRole") as? String == "AXStaticText",
+                      let text = read(labels[0], "AXValue") as? String else { return nil }
+                return (text, bounds.width)
+            }
+        }
+        guard frame.contains(point) else { continue }
+        if role == "AXStaticText", frame.height < 60, let text = read(child,"AXValue") as? String,
+           let url = Path.atPoint(text, box: frame, point: point) { return url }
+        if role != "AXImage", let url = adjacentText(child, point: point, canvas: canvas, depth: depth-1, budget: &budget) { return url }
+    }
+    return nil
+}
+
 func lookup(_ point: CGPoint) -> URL? {
     var hit: AXUIElement?
     let system = AXUIElementCreateSystemWide()
@@ -105,11 +142,20 @@ func lookup(_ point: CGPoint) -> URL? {
        writable.boolValue, (read(provider, "AXManualAccessibility") as? Bool) != true {
         AXUIElementSetAttributeValue(provider, flag, kCFBooleanTrue)
     }
-    for _ in 0..<6 {
+    var surface: CGRect?
+    var searchSiblings = false
+    var budget = 72
+    for depth in 0..<8 {
         AXUIElementSetMessagingTimeout(element, 0.15)
         if read(element, "AXSubrole") as? String == "AXSecureTextField" { return nil }
         let cursor = range(read(element, "AXRangeForPosition", pos))
         let role = read(element, "AXRole") as? String
+        if depth == 0 {
+            searchSiblings = role == "AXImage" || role == "AXCanvas"
+            if let frame = labelFrame(element), frame.contains(point) { surface = frame }
+        }
+        if depth > 0 && searchSiblings && depth <= 5 && budget > 0,
+           let url = adjacentText(element, point: point, canvas: surface, depth: 6, budget: &budget) {return url}
         if let cursor, let (line, offset) = textAtPointer(element, index: cursor.location) {
             if let url = Path.find(line, at: offset) { return url }
             if line.contains("/"), let directory = workingDirectory(element),
@@ -121,6 +167,8 @@ func lookup(_ point: CGPoint) -> URL? {
                 guard let s = read(element, key) as? String else { continue }
                 if let url = Path.label(s, offset: cursor?.location) { return url }
                 if let url = commandAt(element, s, point) { return url }
+                if cursor == nil, let frame = labelFrame(element), frame.height < 60,
+                   let url = Path.atPoint(s, box: frame, point: point) { return url }
             }
         }
         if role == "AXGroup" || role == "AXButton" {

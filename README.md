@@ -28,6 +28,27 @@
 
 Click the preview to open a folder or reveal a file in Finder or File Explorer. On macOS you can change this default. Missing paths show no preview.
 
+### Terminal compatibility on macOS
+
+Allow PathGrab in **System Settings → Privacy & Security → Accessibility**. No extension or Screen Recording permission is required. These results cover local paths on macOS. Windows terminals have not been tested in this comparison.
+
+| Terminal | Test result | Setup |
+| --- | --- | --- |
+| Terminal.app | Works in v0.1.9, including wrapped paths | No extra settings |
+| iTerm2 | Works in v0.1.9, including wrapped paths | No extra settings |
+| VS Code integrated terminal | Works with the 0.1.10 source build, including wrapped paths | [Turn on accessibility support](#vs-code-setup) |
+| Ghostty | Could read text but could not locate the path under the pointer | No verified workaround |
+| kitty | Could not identify the path under the pointer | No verified workaround |
+| WezTerm | Could not identify the path under the pointer | No verified workaround |
+
+#### VS Code setup
+
+1. [Build PathGrab from source](#build-from-source). The v0.1.9 download above predates this feature.
+2. Open VS Code Settings (⌘,) and search for `editor.accessibilitySupport`. Set **Editor: Accessibility Support** to **on**. [Screen reader mode](https://code.visualstudio.com/docs/configure/accessibility/accessibility) can disable code folding and the minimap. Choose **auto** to restore the default.
+3. In the integrated terminal, run `echo /System/Applications/Calculator.app`. Hold ⌥ over the output. The preview should show **Calculator.app**.
+
+Use local absolute paths for the most reliable results. Relative paths require the terminal to expose its working directory.
+
 ### Wrapped paths
 
 Hover over any visible part of a long path that wraps across lines. PathGrab reads surrounding text through the system accessibility API and respects actual line breaks. For example, narrowing a terminal window should still let you drag the complete file from the last line. Apps that expose only one row or insert newline characters at every wrap can limit recognition.
@@ -36,7 +57,7 @@ Hover over any visible part of a long path that wraps across lines. PathGrab rea
 
 **How do I attach a file when I only have its path?** If a terminal prints `~/Downloads/report.pdf`, hover over the path, hold Option and drag the preview to an attachment field. The receiving app must support file drops.
 
-**Does PathGrab read the clipboard or take screenshots?** No. It requests accessible text under the pointer while the activation key is held. There is no clipboard watcher, screenshot capture, analytics or path history.
+**Does PathGrab read the clipboard or take screenshots?** No. PathGrab reads accessible text under the pointer while you hold the activation key. It has no clipboard watcher, screen capture, analytics or path history.
 
 **Why is there no preview?** Check that the path exists locally and the source app exposes its text. On macOS, if ⚠ persists after an update, remove the old Accessibility entry and add the installed app again.
 

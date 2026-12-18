@@ -13,6 +13,43 @@ enum Path {
         return .reveal
     }
 
+    // Some accessible terminals expose one list item per visible grid row.
+    // Resolve the whole run before trying a path: a prefix may itself be a folder.
+    static func gridPath(point: CGPoint, canvas: CGRect, count: Int,
+                         row: (Int) -> (text: String, width: CGFloat)?) -> URL? {
+        guard count > 0, canvas.contains(point) else { return nil }
+        let index = Int((point.y - canvas.minY) * CGFloat(count) / canvas.height)
+        guard index < count, let current = row(index), current.width > 0,
+              point.x - canvas.minX < current.width else { return nil }
+        var offset = Int((point.x - canvas.minX) * CGFloat(current.text.utf16.count) / current.width)
+        var line = current.text
+        var first = index, last = index, width = current.width
+        while first > 0, let previous = row(first - 1), abs(previous.width - canvas.width) <= 1 {
+            guard last - first < 12 else { return nil }
+            first -= 1
+            line = previous.text + line
+            offset += previous.text.utf16.count
+        }
+        while abs(width - canvas.width) <= 1 {
+            guard last + 1 < count, last - first < 12 else { return nil }
+            last += 1
+            guard let next = row(last) else { break }
+            line += next.text
+            width = next.width
+        }
+        guard !line.contains("\n"), !line.contains("\r") else { return nil }
+        return find(line, at: offset)
+    }
+
+    // Used only for a single visible row without character-level coordinates.
+    static func atPoint(_ text: String, box: CGRect, point: CGPoint) -> URL? {
+        guard box.width > 1, box.height > 1, box.insetBy(dx: -1, dy: -2).contains(point),
+              text.utf16.count <= 4096, text.contains("/"),
+              !text.contains("\n"), !text.contains("\r") else { return nil }
+        let offset = Int((point.x-box.minX) * CGFloat(text.utf16.count) / box.width)
+        return find(text, at: min(max(offset,0),text.utf16.count-1))
+    }
+
     // Chromium may expose an entire inline code span without a character range.
     static func label(_ text: String, offset: Int?) -> URL? {
         guard text.utf16.count <= 4096 else { return nil }

@@ -73,4 +73,26 @@ precondition(Path.logicalLine(root.path, at:3, clippedEnd:true) == nil)
 precondition(Path.logicalLine(root.path, at:3, clippedStart:true) == nil)
 precondition(Path.logicalLine("a\r\nb", at:1) == nil)
 precondition(Path.logicalLine("a\nb\nc", at:2, clippedStart:true, clippedEnd:true)?.0 == "b")
-print("45 checks passed")
+// A directory prefix at the right edge must not become the drag target.
+let gridWidth = root.path.utf16.count
+var remaining = wrapped.path[...]
+var rows = [(String, CGFloat)]()
+while !remaining.isEmpty {
+    let part = String(remaining.prefix(gridWidth))
+    rows.append((part, CGFloat(part.utf16.count * 8)))
+    remaining = remaining.dropFirst(part.count)
+}
+rows.append(("", 0))
+let canvas = CGRect(x: 20, y: 10, width: gridWidth * 8, height: rows.count * 16)
+for index in 0..<(rows.count-1) {
+    let p = CGPoint(x: 23, y: 18 + index*16)
+    precondition(Path.gridPath(point:p, canvas:canvas, count:rows.count) { rows[$0] }?.path == wrapped.path)
+}
+precondition(Path.gridPath(point:.init(x:23,y:18),canvas:canvas,count:1) { rows[$0] } == nil)
+let row = "/tmp /System"
+let testBounds = CGRect(x: 0, y: 0, width: 120, height: 16)
+precondition(Path.atPoint(row, box: testBounds, point: .init(x: 15, y: 8))?.path == "/tmp")
+precondition(Path.atPoint(row, box: testBounds, point: .init(x: 90, y: 8))?.path == "/System")
+precondition(Path.atPoint(row, box: testBounds, point: .init(x: 90, y: 25)) == nil)
+precondition(Path.atPoint("/tmp\n/System", box: testBounds, point: .init(x: 15, y: 8)) == nil)
+print("Path, pointer and terminal grid checks passed")
