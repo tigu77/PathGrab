@@ -31,7 +31,13 @@ static class WrappedPaths
         Console.WriteLine("All offsets, real breaks, folders and clipping passed");
 
         // Exercise the actual Windows UI Automation provider with a narrow text box.
-        var field = new TextBox { Text = file, TextWrapping = TextWrapping.Wrap,
+        CheckField(file, file);
+        CheckField(file.Replace('\\', '/'), file);
+    }
+
+    static void CheckField(string text, string file)
+    {
+        var field = new TextBox { Text = text, TextWrapping = TextWrapping.Wrap,
             FontSize = 15, AcceptsReturn = true, FontFamily = new System.Windows.Media.FontFamily("Consolas") };
         AutomationProperties.SetAutomationId(field, "WrapFixture");
         var window = new Window { Width = 250, Height = 360, Content = field, Left = 20, Top = 20 };

@@ -23,6 +23,16 @@ static class LookupTests
         Expect(search.Label(first + "\n" + second, 1, 250, 16), null);
         Expect(search.Fallback(), null);
 
+        Expect(search.Line("cd C:/one.txt && echo", 6), first);
+        Expect(search.Line("C:/space here.txt", 9), @"C:\space here.txt");
+        Expect(search.Label("C:/two.txt", 4, 10, 70), second);
+        Expect(PathLookup.Find(@"D:/work\sub/file.txt", 12, _ => true), @"D:\work\sub\file.txt");
+        Expect(PathLookup.Find("C:/", 2, _ => true), @"C:\");
+        Expect(PathLookup.Find("https://example.org/C:/one.txt", 25, _ => true), null);
+        Expect(PathLookup.Find("C://example.org", 6, _ => true), null);
+        Expect(PathLookup.Find("//server/share", 6, _ => true), null);
+        Expect(search.Line("C:/gone.txt", 6), null);
+
         var missing = new PathLookup(Exists);
         missing.Remember(first, second);
         Expect(missing.Line(@"C:\gone.txt", 4), null);

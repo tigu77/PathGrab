@@ -20,7 +20,7 @@ internal sealed class PathLookup
         return (before[first..] + after[..last], last == 0 ? offset - 1 : offset);
     }
 
-    static readonly Regex Starts = new(@"(?<![\w:/\\])(?:[A-Za-z]:\\|file:///[A-Za-z]:/)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+    static readonly Regex Starts = new(@"(?<![\w:/\\])(?:[A-Za-z]:[\\/]|file:///[A-Za-z]:/)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     readonly Func<string,bool> exists;
     bool sawPath;
     string? link, help;
@@ -37,6 +37,9 @@ internal sealed class PathLookup
                 url.Host.Length != 0 || url.Query.Length != 0 || url.Fragment.Length != 0) return null;
             value = url.LocalPath;
         }
+        // Normalize after hit testing, so the original text offsets stay intact.
+        value = value.Replace('/', '\\');
+        if (value.Length > 3 && value[3] == '\\') return null;
         if (value.Length < 3 || !char.IsAsciiLetter(value[0]) || value[1] != ':' || value[2] != '\\' ||
             value.EndsWith(' ') || value.EndsWith('.') ||
             value.AsSpan(2).ContainsAny(":/*?\"<>|\0\r\n".AsSpan())) return null;
@@ -49,7 +52,8 @@ internal sealed class PathLookup
         int budget = 64;
         foreach (Match start in Starts.Matches(text)) {
             if (start.Index > offset) break;
-            for (int end=text.Length; end>offset && end>start.Index+3; end--) {
+            for (int end=text.Length; end>offset && end>=start.Index+3; end--) {
+                if (end == start.Index+3 && end < text.Length && !char.IsWhiteSpace(text[end])) continue;
                 if (end < text.Length && !char.IsWhiteSpace(text[end]) &&
                     !"'\"<>),;:]}!.?\u0060".Contains(text[end])) continue;
                 if (--budget < 0) return null;

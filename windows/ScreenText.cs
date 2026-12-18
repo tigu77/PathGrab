@@ -70,7 +70,7 @@ internal static class ScreenText
                 // remove the inserted separator when the glyphs are adjacent.
                 if (i > 0 && start == next+1 && text[next] == ' ' &&
                     words[i-1].Text is [var drive, ':'] && char.IsAsciiLetter(drive) &&
-                    word.Text.StartsWith('\\') && box.Left - words[i-1].BoundingRect.Right < box.Height/2) {
+                    (word.Text.StartsWith('\\') || word.Text.StartsWith('/')) && box.Left - words[i-1].BoundingRect.Right < box.Height/2) {
                     text = text.Remove(next, 1);
                     start = next;
                 }
