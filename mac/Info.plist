@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <plist version="1.0"><dict>
 <key>CFBundleIdentifier</key><string>org.pathgrab.desktop</string>
+<key>CFBundleIconFile</key><string>PathGrab.icns</string>
 <key>CFBundleName</key><string>PathGrab</string>
 <key>CFBundleExecutable</key><string>PathGrab</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleShortVersionString</key><string>0.1.3</string>
-<key>CFBundleVersion</key><string>4</string>
+<key>CFBundleShortVersionString</key><string>0.1.4</string>
+<key>CFBundleVersion</key><string>5</string>
 <key>LSUIElement</key><true/>
 </dict></plist>

@@ -1,8 +1,9 @@
 APP = build/PathGrab.app
 SWIFT = swiftc -module-cache-path build/cache
 .PHONY: mac test
-mac:
-	mkdir -p $(APP)/Contents/MacOS
+mac: build/PathGrab.icns
+	mkdir -p $(APP)/Contents/MacOS $(APP)/Contents/Resources
+	cp build/PathGrab.icns build/MenuTemplate*.png $(APP)/Contents/Resources/
 	cp mac/Info.plist $(APP)/Contents/
 	MACOSX_DEPLOYMENT_TARGET=13.0 $(SWIFT) -O mac/*.swift -o $(APP)/Contents/MacOS/PathGrab
 	codesign --force --sign - $(APP)
@@ -11,3 +12,8 @@ test:
 	mkdir -p build
 	$(SWIFT) mac/Path.swift tests/main.swift -o build/tests
 	build/tests
+
+build/PathGrab.icns: tools/Icons.swift
+	mkdir -p build/PathGrab.iconset
+	swift -module-cache-path build/cache tools/Icons.swift
+	iconutil -c icns build/PathGrab.iconset

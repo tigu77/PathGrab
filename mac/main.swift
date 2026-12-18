@@ -69,7 +69,13 @@ final class Controller: NSObject, NSApplicationDelegate {
     var last: NSPoint?
     var lastCheck = Date.distantPast
     func applicationDidFinishLaunching(_ notification: Notification) {
-        status.button?.title = "PathGrab"
+        if let button = status.button, let image = NSImage(named: "MenuTemplate") {
+            image.isTemplate = true
+            image.size = NSSize(width: 20, height: 20)
+            button.image = image
+            button.imagePosition = .imageLeading
+            button.setAccessibilityLabel("PathGrab")
+        }
         let menu = NSMenu()
         for setting in Setting.allCases {
             let parent = menu.addItem(withTitle: "", action: nil, keyEquivalent: "")
@@ -124,11 +130,13 @@ final class Controller: NSObject, NSApplicationDelegate {
         guard allowed != trusted else { return }
         trusted = allowed
         permission.isHidden = allowed
-        status.button?.title = allowed ? "PathGrab" : "PathGrab ⚠"
-        status.button?.toolTip = allowed ? "PathGrab" : "손쉬운 사용 권한이 필요합니다"
+        let name = status.button?.image == nil ? "PathGrab" : ""
+        status.button?.title = name + (allowed ? "" : "⚠")
+        status.button?.toolTip = allowed ? "PathGrab" : "PathGrab · 손쉬운 사용 권한이 필요합니다"
         if !allowed { panel.orderOut(nil) }
         if CommandLine.arguments.contains("--check-access") {
-            FileHandle.standardOutput.write(Data("Accessibility: \(allowed)\n".utf8))
+            let menuIcon = status.button?.image?.isTemplate == true
+            FileHandle.standardOutput.write(Data("Accessibility: \(allowed), menu icon: \(menuIcon)\n".utf8))
         }
     }
     func wake() {

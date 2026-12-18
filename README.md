@@ -2,7 +2,7 @@
 
 Drag a file straight from its path in text. 경로 위에 마우스를 올리고 키를 누른 뒤, 파일명이 뜨면 그대로 끌어 놓으세요.
 
-**0.1.3 · Experimental** — macOS and Windows. System-wide activation, with text recognition limited by each app's accessibility support. No plug-ins, clipboard watcher, screenshots, history or analytics.
+**0.1.4 · Experimental** — macOS and Windows. System-wide activation, with text recognition limited by each app's accessibility support. No plug-ins, clipboard watcher, screenshots, history or analytics.
 
 | Platform | Hold while hovering | Example |
 | --- | --- | --- |
@@ -13,7 +13,7 @@ By default on macOS, Option-click the preview to open a folder or reveal a file 
 
 ### 사용법
 
-Mac 메뉴 막대에서 활성화 키(⌥, ⌘, ⇧), 클릭 동작(Finder에서 보기, 바로 열기, 경로 복사), 드래그 동작(복사, 이동)을 선택합니다. 설정은 자동 저장됩니다. 기본 설정에서는 ⌥를 누른 채 표시된 이름을 클릭하면 Finder에서 폴더가 열리거나 파일이 선택됩니다. 경로가 없으면 표시되지 않습니다.
+Mac 메뉴 막대의 폴더와 화살표 아이콘에서 활성화 키(⌥, ⌘, ⇧), 클릭 동작(Finder에서 보기, 바로 열기, 경로 복사), 드래그 동작(복사, 이동)을 선택합니다. 설정은 자동 저장됩니다. 기본 설정에서는 ⌥를 누른 채 표시된 이름을 클릭하면 Finder에서 폴더가 열리거나 파일이 선택됩니다. 경로가 없으면 표시되지 않습니다.
 
 1. Mac은 PathGrab.app을 응용 프로그램 폴더로 옮겨 실행합니다. 시스템 설정 → 개인정보 보호 및 보안 → 손쉬운 사용에서 PathGrab을 허용합니다. 메뉴 막대에 ⚠가 남으면 기존 PathGrab 항목을 제거하고 현재 실행 중인 앱을 다시 추가합니다. Windows는 .NET 10 Desktop Runtime 설치 후 압축을 모두 풀고 PathGrab.exe를 실행합니다.
 2. 실제로 존재하는 파일이나 폴더의 경로 위에서 위 표의 키를 누릅니다. 작은 파일명 표시가 뜨면 이름을 확인하고 그 자리에서 드래그합니다.
