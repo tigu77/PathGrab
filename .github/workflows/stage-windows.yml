@@ -1,0 +1,41 @@
+name: Stage tested Windows installer
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Successful installer workflow run
+        required: true
+      version:
+        description: Version of the existing draft release (without v)
+        required: true
+permissions:
+  contents: write
+  actions: read
+jobs:
+  stage:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify source and copy installer to draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_ID: ${{ inputs.run_id }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          [[ "$RUN_ID" =~ ^[0-9]+$ && "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          tag="v$VERSION"
+          file="PathGrab-$VERSION-Windows-x64-Setup.exe"
+          test "$(gh release view "$tag" --json isDraft --jq .isDraft)" = true
+          run=$(gh api "repos/$GH_REPO/actions/runs/$RUN_ID")
+          jq -e '.conclusion=="success" and .head_branch=="main" and .event=="workflow_dispatch" and .path==".github/workflows/installer.yml"' <<<"$run"
+          sha=$(jq -r .head_sha <<<"$run")
+          gh api "repos/$GH_REPO/compare/$sha...$tag" | jq -e '(.status=="identical" or .status=="ahead") and (.files | length < 300) and all(.files[]; (.filename | startswith("docs/")) or .filename=="README.md")'
+          artifact=$(gh api "repos/$GH_REPO/actions/runs/$RUN_ID/artifacts" --jq '.artifacts[] | select(.name=="Windows-Setup")')
+          gh api "repos/$GH_REPO/actions/artifacts/$(jq -r .id <<<"$artifact")/zip" > artifact.zip
+          echo "$(jq -r '.digest | sub("^sha256:";"")' <<<"$artifact")  artifact.zip" | sha256sum -c -
+          unzip -p artifact.zip "$file" > "$file"
+          test -s "$file"
+          sha256sum "$file"
+          gh release upload "$tag" "$file"
