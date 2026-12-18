@@ -11,10 +11,10 @@ sealed partial class Grab : Form
     static bool CtrlHeld => GetKeyState((int)Keys.ControlKey) < 0;
     readonly ToolStripMenuItem moves, ocr;
     const string SettingsKey = @"HKEY_CURRENT_USER\Software\PathGrab";
-    static ToolStripMenuItem OcrItem() => new("Screen text recognition (OCR)") {
+    static ToolStripMenuItem OcrItem() => new(Language.Ocr) {
         CheckOnClick = true,
         Checked = Microsoft.Win32.Registry.GetValue(SettingsKey, "OcrFallback", 1) is null or 1,
-        ToolTipText = "Read a small area around the pointer locally only when normal lookup fails."
+        ToolTipText = Language.Text("Read a small area around the pointer locally only when normal lookup fails.", "기본 인식에 실패할 때만 포인터 주변의 글자를 이 PC에서 읽습니다.")
     };
     Point? anchor, down, lastOcr;
     int generation;
@@ -29,19 +29,19 @@ sealed partial class Grab : Form
         Application.EnableVisualStyles();
         using var appIcon = Icon.ExtractIcon(Application.ExecutablePath, 0, SystemInformation.SmallIconSize.Width);
         Grab? grab = null;
-        var moves = new ToolStripMenuItem("Allow moves") { CheckOnClick = true };
+        var moves = new ToolStripMenuItem(Language.Text("Allow moves", "이동 허용")) { CheckOnClick = true };
         var ocr = OcrItem();
         using var menu = new ContextMenuStrip();
-        menu.Items.Add("Hold Ctrl to drag or copy a path").Enabled = false;
+        menu.Items.Add(Language.Text("Hold Ctrl to drag or copy a path", "경로 위에서 Ctrl을 누른 채 드래그하거나 복사하세요")).Enabled = false;
         menu.Items.Add(moves);
         menu.Items.Add(ocr);
         menu.Items.Add(Login.CreateItem(menu));
         ocr.CheckedChanged += (_, _) => {
             if (grab != null) { grab.generation++; grab.lastOcr = null; }
-            ocr.Text = "Screen text recognition (OCR)";
+            ocr.Text = Language.Ocr;
             Microsoft.Win32.Registry.SetValue(SettingsKey, "OcrFallback", ocr.Checked ? 1 : 0);
         };
-        menu.Items.Add("Quit", null, (_, _) => Application.Exit());
+        menu.Items.Add(Language.Text("Quit", "PathGrab 종료"), null, (_, _) => Application.Exit());
         using var tray = new NotifyIcon {
             Icon = appIcon, Text = "PathGrab", ContextMenuStrip = menu, Visible = true
         };
@@ -120,7 +120,7 @@ sealed partial class Grab : Form
                 result = await Task.Run(() => ScreenText.Recognize(image, local, rect.Left == surface.Left));
             } catch (Exception) {
                 if (!IsDisposed && ticket == generation)
-                    ocr.Text = "Screen text recognition (OCR unavailable)";
+                    ocr.Text = Language.Text("Screen text recognition (OCR unavailable)", "화면 문자 인식 (OCR 사용 불가)");
             } finally { recognizing = false; }
         }
         if (result == null || !Current() || Visible) return;

@@ -8,7 +8,7 @@ using System.Windows.Forms;
 sealed partial class Grab
 {
     readonly Button copy = new() {
-        FlatStyle = FlatStyle.Flat, TabStop = false, AccessibleName = "Copy full path",
+        FlatStyle = FlatStyle.Flat, TabStop = false, AccessibleName = Language.CopyPath,
         BackColor = Color.FromArgb(20, 36, 51), Cursor = Cursors.Hand
     };
     readonly ToolTip tip = new() { ShowAlways = true };
@@ -67,7 +67,7 @@ sealed partial class Grab
                 SetFeedback(true);
             } catch (ExternalException) {
                 SetFeedback(false);
-                tip.Show("Clipboard busy. Try again.", copy, 0, copy.Height, 1600);
+                tip.Show(Language.Text("Clipboard busy. Try again.", "클립보드가 사용 중입니다. 다시 시도하세요."), copy, 0, copy.Height, 1600);
             }
         };
         feedback.Tick += (_, _) => SetFeedback(false);
@@ -87,7 +87,7 @@ sealed partial class Grab
     {
         feedback.Stop();
         copied = success;
-        copy.AccessibleName = success ? "Copied" : "Copy full path";
+        copy.AccessibleName = success ? Language.Text("Copied", "복사됨") : Language.CopyPath;
         tip.SetToolTip(copy, copy.AccessibleName);
         copy.Invalidate();
         if (success) feedback.Start();

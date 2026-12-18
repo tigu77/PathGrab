@@ -43,6 +43,27 @@ sealed partial class Grab
             throw new Exception("Full path copy failed");
         Console.WriteLine("Layout and clipboard passed for " + name);
     }
+    internal static void CheckLanguages()
+    {
+        var original = System.Globalization.CultureInfo.CurrentUICulture;
+        try {
+            foreach (var locale in new[] { "ko-KR", "en-US", "ja-JP", "fr-FR" }) {
+                System.Globalization.CultureInfo.CurrentUICulture = new(locale);
+                bool ko = locale == "ko-KR";
+                using var popup = new Grab();
+                popup.SetFeedback(false);
+                if (popup.ocr.Text != (ko ? "화면 문자 인식 (OCR)" : "Screen text recognition (OCR)") ||
+                    popup.copy.AccessibleName != (ko ? "전체 경로 복사" : "Copy full path") ||
+                    Language.StartAtLogin != (ko ? "로그인 시 자동 실행" : "Start at login"))
+                    throw new Exception("UI language mismatch: " + locale);
+                popup.SetFeedback(true);
+                if (popup.copy.AccessibleName != (ko ? "복사됨" : "Copied"))
+                    throw new Exception("Copy feedback mismatch: " + locale);
+                Console.WriteLine("UI language passed: " + locale);
+            }
+        } finally { System.Globalization.CultureInfo.CurrentUICulture = original; }
+    }
+
     internal bool OcrEnabled => ocr.Checked;
     internal bool ShowingCheck => copied;
 }
@@ -55,6 +76,7 @@ static class PopupTests
         // Only run on the isolated CI desktop, never change a developer's clipboard.
         if (Environment.GetEnvironmentVariable("GITHUB_ACTIONS") != "true") throw new Exception("CI only");
         Application.EnableVisualStyles();
+        Grab.CheckLanguages();
         using var popup = new Grab();
         if (!popup.OcrEnabled) throw new Exception("OCR must default to on");
         var dir = Directory.CreateTempSubdirectory();

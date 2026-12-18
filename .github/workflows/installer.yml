@@ -28,11 +28,16 @@ jobs:
           & $compiler /Qp packaging/windows.iss
           if ($LASTEXITCODE) { throw "Compression failed" }
           Write-Host "Compressed bytes: $((Get-Item dist/*.exe).Length)"
+      - name: Check installer language and first dialog
+        run: ./tests/windows/InstallerLanguage.ps1
       - name: Verify per-user install, startup and removal
         run: |
           $setup = (Get-Item dist/*.exe).FullName
           $dir = "$env:LOCALAPPDATA\Programs\PathGrab"
-          $result = Start-Process $setup '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART' -Wait -PassThru
+          $result = Start-Process $setup '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SAVEINF=auto.inf' -Wait -PassThru
+          $expected = if ((Get-UICulture).TwoLetterISOLanguageName -eq 'ko') { 'korean' } else { 'english' }
+          if (!(Select-String -Path auto.inf -Pattern "^Lang=$expected$")) { throw "Wrong automatic language" }
+          Write-Host "Automatic installer language: $expected"
           if ($result.ExitCode -ne 0 -or !(Test-Path "$dir\coreclr.dll")) { throw "Installer or bundled runtime failed" }
           $app = Start-Process "$dir\PathGrab.exe" -PassThru
           Start-Sleep 4

@@ -13,7 +13,7 @@ internal static class Login
 
     internal static ToolStripMenuItem CreateItem(ContextMenuStrip menu)
     {
-        var item = new ToolStripMenuItem("Start at login");
+        var item = new ToolStripMenuItem(Language.StartAtLogin);
         void Update(bool? enabled = null, bool first = false)
         {
             try {
@@ -33,10 +33,10 @@ internal static class Login
                     ours = on;
                 }
                 item.Checked = ours;
-                item.Text = "Start at login";
-                item.ToolTipText = ours ? Application.ExecutablePath : "Start this copy when you sign in";
+                item.Text = Language.StartAtLogin;
+                item.ToolTipText = ours ? Application.ExecutablePath : Language.Text("Start this copy when you sign in", "로그인할 때 이 위치의 PathGrab을 실행합니다.");
             } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or SecurityException) {
-                item.Text = "Start at login (unavailable)";
+                item.Text = Language.Text("Start at login (unavailable)", "로그인 시 자동 실행 (사용 불가)");
                 item.ToolTipText = ex.Message;
                 if (!first && enabled.HasValue) MessageBox.Show(ex.Message, "PathGrab");
             }

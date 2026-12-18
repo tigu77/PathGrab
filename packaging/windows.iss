@@ -1,4 +1,4 @@
-#define Version "0.1.11"
+#define Version "0.1.12"
 [Setup]
 AppId=org.pathgrab.desktop
 AppName=PathGrab
@@ -18,7 +18,9 @@ OutputBaseFilename=PathGrab-{#Version}-Windows-x64-Setup
 Compression=lzma2/ultra64
 SolidCompression=yes
 UninstallDisplayIcon={app}\PathGrab.exe
-UsePreviousLanguage=yes
+LanguageDetectionMethod=uilanguage
+ShowLanguageDialog=no
+UsePreviousLanguage=no
 
 [Languages]
 Name: "english"; MessagesFile: "compiler:Default.isl"
