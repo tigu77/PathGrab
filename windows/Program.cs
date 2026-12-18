@@ -34,6 +34,7 @@ sealed partial class Grab : Form
         grab.ocr.CheckedChanged += (_, _) => {
             grab.generation++;
             grab.lastOcr = null;
+            grab.ocr.Text = "Screen text recognition (OCR)";
             Microsoft.Win32.Registry.SetValue(SettingsKey, "OcrFallback", grab.ocr.Checked ? 1 : 0);
         };
         menu.Items.Add("Quit", null, (_, _) => Application.Exit());
@@ -104,7 +105,7 @@ sealed partial class Grab : Form
                     ocr.Text = "Screen text recognition (OCR unavailable)";
             } finally { recognizing = false; }
         }
-        if (result == null || !Current()) return;
+        if (result == null || !Current() || Visible) return;
         file = result;
         Configure(file);
         var area = Screen.FromPoint(p).Bounds;
