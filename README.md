@@ -1,4 +1,4 @@
-# PathGrab
+# <img src="docs/media/pathgrab-icon.png" alt="" width="48" height="48" align="center"> PathGrab
 
 **Drag and drop files directly from paths in text.** PathGrab is an open-source menu bar app for macOS and system tray utility for Windows. Hover over a local file or folder path in a chat, browser or terminal, hold **⌥ Option** on Mac or **Ctrl** on Windows, then drag the file to a folder, email or upload field.
 
