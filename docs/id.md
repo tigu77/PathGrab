@@ -4,11 +4,13 @@
 
 Seret berkas dan folder langsung dari jalur yang tertulis di dalam teks.
 
-**[macOS 13+ · Apple Silicon (.pkg)](https://github.com/tigu77/PathGrab/releases/download/v0.1.7/PathGrab-0.1.7-macOS-arm64.pkg)**　 · 　**[Windows x64 (Setup.exe)](https://github.com/tigu77/PathGrab/releases/download/v0.1.7/PathGrab-0.1.7-Windows-x64-Setup.exe)**
+**[macOS 13+ · Apple Silicon (.pkg)](https://github.com/tigu77/PathGrab/releases/download/v0.1.9/PathGrab-0.1.9-macOS-arm64.pkg)**　 · 　**[Windows x64 (Setup.exe)](https://github.com/tigu77/PathGrab/releases/download/v0.1.9/PathGrab-0.1.9-Windows-x64-Setup.exe)**
 
 ![PathGrab demo showing the parent folder, copying the full file path and dragging a PDF into a message](media/pathgrab.gif)
 
 Nama berkas tampil di atas folder induk. Tombol di kanan menyalin jalur lengkap beserta nama berkas. Tanda ✓ mengonfirmasi penyalinan.
+
+Jalur yang terbungkus otomatis karena lebar jendela dibaca sebagai satu kesatuan. Baris yang dipisahkan dengan Enter tetap terpisah.
 
 1. Di Mac, izinkan PathGrab di Pengaturan Sistem → Privasi & Keamanan → Aksesibilitas. Di Windows, jalankan Setup.exe yang sudah menyertakan .NET.
 2. Arahkan penunjuk ke jalur yang ada lalu tahan ⌥ di Mac atau Ctrl di Windows. Periksa namanya dan seret ke folder atau area lampiran.

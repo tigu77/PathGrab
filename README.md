@@ -2,9 +2,9 @@
 
 **Drag and drop files directly from paths in text.** PathGrab is an open-source menu bar app for macOS and system tray utility for Windows. Hover over a local file or folder path in a chat, browser or terminal, hold **⌥ Option** on Mac or **Ctrl** on Windows, then drag the file to a folder, email or upload field.
 
-**[macOS 13+ · Apple Silicon (.pkg)](https://github.com/tigu77/PathGrab/releases/download/v0.1.7/PathGrab-0.1.7-macOS-arm64.pkg)**　 · 　**[Windows x64 (Setup.exe)](https://github.com/tigu77/PathGrab/releases/download/v0.1.7/PathGrab-0.1.7-Windows-x64-Setup.exe)**
+**[macOS 13+ · Apple Silicon (.pkg)](https://github.com/tigu77/PathGrab/releases/download/v0.1.9/PathGrab-0.1.9-macOS-arm64.pkg)**　 · 　**[Windows x64 (Setup.exe)](https://github.com/tigu77/PathGrab/releases/download/v0.1.9/PathGrab-0.1.9-Windows-x64-Setup.exe)**
 
-[한국어 사용법](docs/ko.md) · [16 languages](#languages) · [v0.1.7 preview and checksums](https://github.com/tigu77/PathGrab/releases/tag/v0.1.7)
+[한국어 사용법](docs/ko.md) · [16 languages](#languages) · [v0.1.9 preview and checksums](https://github.com/tigu77/PathGrab/releases/tag/v0.1.9)
 
 ![PathGrab demo showing the parent folder, copying the full file path and dragging a PDF into a message](docs/media/pathgrab.gif)
 
@@ -27,6 +27,10 @@
 | Windows | Ctrl | `C:\Users\me\Downloads\report.pdf` |
 
 Click the preview to open a folder or reveal a file in Finder or File Explorer. On macOS you can change this default. Missing paths show no preview.
+
+### Wrapped paths
+
+Hover over any visible part of a long path that wraps across lines. PathGrab reads surrounding text through the system accessibility API and respects actual line breaks. For example, narrowing a terminal window should still let you drag the complete file from the last line. Apps that expose only one row or insert newline characters at every wrap can limit recognition.
 
 ### Quick start
 
@@ -69,8 +73,8 @@ Local signing does not provide Developer ID distribution or notarization. See [A
 ### Scope and privacy
 
 - While the key is held, PathGrab asks macOS Accessibility or Windows UI Automation for text under the pointer. On macOS, PathGrab requests the Chrome accessibility tree when hovering in Chrome. It checks candidate paths for existence and offers a native file drag. The receiving app handles the drop.
-- macOS recognizes absolute paths, home paths and local file URLs. Windows recognizes drive-letter paths with backslashes. Relative paths, UNC paths and text inside images are outside this version's scope. Mounted drives can trigger filesystem access.
-- Single-line paths work best. Some terminals, browser views, elevated windows and custom text surfaces expose insufficient data. A standalone static label may work even when character positions are unavailable. For single-line cd commands without character bounds, PathGrab estimates positions from the label width and height. Long lines and ambiguous punctuation can prevent detection or change the match.
+- macOS recognizes absolute paths, home paths and local file URLs. Windows recognizes drive-letter paths with backslashes. On macOS, relative paths work only when the app supplies a local working directory. In older terminal output the current directory may differ from the original one. Windows requires an absolute drive-letter path. UNC paths and text inside images are unsupported. Mounted drives can trigger filesystem access.
+- Some terminals, browser views, elevated windows and custom text surfaces expose insufficient data. A standalone static label may work even when character positions are unavailable. For single-line cd commands without character bounds, PathGrab estimates positions from the label width and height. Long lines and ambiguous punctuation can prevent detection or change the match.
 - Manual check: paste the full path of a disposable file into TextEdit or Notepad. Drag to a second folder, verify the original remains, then repeat with a folder. Check cancellation with Escape and a nonexistent path. Test moves separately with duplicates only.
 
 [MIT License](LICENSE)

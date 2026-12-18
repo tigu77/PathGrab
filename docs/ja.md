@@ -4,11 +4,13 @@
 
 テキストに書かれたパスから、ファイルやフォルダを直接ドラッグできます。
 
-**[macOS 13+ · Apple Silicon (.pkg)](https://github.com/tigu77/PathGrab/releases/download/v0.1.7/PathGrab-0.1.7-macOS-arm64.pkg)**　 · 　**[Windows x64 (Setup.exe)](https://github.com/tigu77/PathGrab/releases/download/v0.1.7/PathGrab-0.1.7-Windows-x64-Setup.exe)**
+**[macOS 13+ · Apple Silicon (.pkg)](https://github.com/tigu77/PathGrab/releases/download/v0.1.9/PathGrab-0.1.9-macOS-arm64.pkg)**　 · 　**[Windows x64 (Setup.exe)](https://github.com/tigu77/PathGrab/releases/download/v0.1.9/PathGrab-0.1.9-Windows-x64-Setup.exe)**
 
 ![PathGrab demo showing the parent folder, copying the full file path and dragging a PDF into a message](media/pathgrab.gif)
 
 上段にファイル名、下段に親フォルダが表示されます。右のボタンでファイル名を含むフルパスをコピーすると、✓ が一瞬表示されます。
+
+画面の幅で折り返されたパスは一続きとして読み取り、実際の改行で区切られた行は結合しません。
 
 1. Mac では「システム設定」→「プライバシーとセキュリティ」→「アクセシビリティ」で PathGrab を許可します。 Windows では .NET 同梱の Setup.exe を実行します。
 2. 実在するパスにポインタを合わせ、Mac では ⌥、Windows では Ctrl を押し続けます。名前を確認し、フォルダや添付欄にドラッグします。

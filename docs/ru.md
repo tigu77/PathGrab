@@ -4,11 +4,13 @@
 
 Перетаскивайте файлы и папки прямо из текста с путём к ним.
 
-**[macOS 13+ · Apple Silicon (.pkg)](https://github.com/tigu77/PathGrab/releases/download/v0.1.7/PathGrab-0.1.7-macOS-arm64.pkg)**　 · 　**[Windows x64 (Setup.exe)](https://github.com/tigu77/PathGrab/releases/download/v0.1.7/PathGrab-0.1.7-Windows-x64-Setup.exe)**
+**[macOS 13+ · Apple Silicon (.pkg)](https://github.com/tigu77/PathGrab/releases/download/v0.1.9/PathGrab-0.1.9-macOS-arm64.pkg)**　 · 　**[Windows x64 (Setup.exe)](https://github.com/tigu77/PathGrab/releases/download/v0.1.9/PathGrab-0.1.9-Windows-x64-Setup.exe)**
 
 ![PathGrab demo showing the parent folder, copying the full file path and dragging a PDF into a message](media/pathgrab.gif)
 
 Верхняя строка показывает имя, нижняя — родительскую папку. Кнопка справа копирует полный путь с именем файла. Галочка ✓ подтверждает копирование.
+
+PathGrab распознаёт пути с автоматическим переносом текста. Строки с явным разрывом не объединяются.
 
 1. На Mac разрешите доступ для PathGrab в разделе «Системные настройки → Конфиденциальность и безопасность → Универсальный доступ». В Windows запустите Setup.exe со встроенной средой .NET.
 2. Наведите указатель на существующий путь и удерживайте ⌥ на Mac или Ctrl в Windows. Проверьте имя и перетащите объект в папку или область вложений.

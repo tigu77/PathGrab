@@ -4,11 +4,13 @@
 
 Ziehe Dateien und Ordner direkt aus einem Pfad im Text.
 
-**[macOS 13+ · Apple Silicon (.pkg)](https://github.com/tigu77/PathGrab/releases/download/v0.1.7/PathGrab-0.1.7-macOS-arm64.pkg)**　 · 　**[Windows x64 (Setup.exe)](https://github.com/tigu77/PathGrab/releases/download/v0.1.7/PathGrab-0.1.7-Windows-x64-Setup.exe)**
+**[macOS 13+ · Apple Silicon (.pkg)](https://github.com/tigu77/PathGrab/releases/download/v0.1.9/PathGrab-0.1.9-macOS-arm64.pkg)**　 · 　**[Windows x64 (Setup.exe)](https://github.com/tigu77/PathGrab/releases/download/v0.1.9/PathGrab-0.1.9-Windows-x64-Setup.exe)**
 
 ![PathGrab demo showing the parent folder, copying the full file path and dragging a PDF into a message](media/pathgrab.gif)
 
 Oben steht der Dateiname, darunter der übergeordnete Ordner. Die Schaltfläche rechts kopiert den vollständigen Pfad mit Dateinamen. Ein ✓ bestätigt die Kopie.
+
+Bei einem automatischen Zeilenumbruch bleibt der Pfad zusammen. Echte Zeilenumbrüche trennen den Text.
 
 1. Erlaube PathGrab auf dem Mac unter Systemeinstellungen → Datenschutz & Sicherheit → Bedienungshilfen den Zugriff. Unter Windows enthält Setup.exe bereits die .NET-Laufzeit.
 2. Zeige auf einen vorhandenen Pfad und halte auf dem Mac ⌥ oder unter Windows Strg gedrückt. Prüfe den Namen und ziehe das Objekt in einen Ordner oder in den Anhangbereich.

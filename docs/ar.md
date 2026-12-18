@@ -4,11 +4,13 @@
 
 اسحب الملفات والمجلدات مباشرة من مساراتها المكتوبة في النص.
 
-**[macOS 13+ · Apple Silicon (.pkg)](https://github.com/tigu77/PathGrab/releases/download/v0.1.7/PathGrab-0.1.7-macOS-arm64.pkg)**　 · 　**[Windows x64 (Setup.exe)](https://github.com/tigu77/PathGrab/releases/download/v0.1.7/PathGrab-0.1.7-Windows-x64-Setup.exe)**
+**[macOS 13+ · Apple Silicon (.pkg)](https://github.com/tigu77/PathGrab/releases/download/v0.1.9/PathGrab-0.1.9-macOS-arm64.pkg)**　 · 　**[Windows x64 (Setup.exe)](https://github.com/tigu77/PathGrab/releases/download/v0.1.9/PathGrab-0.1.9-Windows-x64-Setup.exe)**
 
 ![PathGrab demo showing the parent folder, copying the full file path and dragging a PDF into a message](media/pathgrab.gif)
 
 يظهر اسم الملف فوق المجلد الأب. ينسخ الزر الأيمن المسار الكامل مع اسم الملف وتظهر علامة ✓ للتأكيد.
+
+يقرأ التطبيق المسار الذي يلتف تلقائيًا بسبب عرض النافذة ويحافظ على فواصل الأسطر الفعلية.
 
 1. على Mac، اسمح لتطبيق PathGrab بالوصول من إعدادات النظام ← الخصوصية والأمان ← تسهيلات الاستخدام. على Windows شغّل Setup.exe المتضمن بيئة .NET.
 2. ضع المؤشر فوق مسار موجود واضغط باستمرار على ⌥ في Mac أو Ctrl في Windows. تحقّق من الاسم ثم اسحب العنصر إلى مجلد أو إلى منطقة المرفقات.

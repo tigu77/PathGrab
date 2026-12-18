@@ -4,11 +4,13 @@
 
 Arraste arquivos e pastas diretamente de um caminho escrito no texto.
 
-**[macOS 13+ · Apple Silicon (.pkg)](https://github.com/tigu77/PathGrab/releases/download/v0.1.7/PathGrab-0.1.7-macOS-arm64.pkg)**　 · 　**[Windows x64 (Setup.exe)](https://github.com/tigu77/PathGrab/releases/download/v0.1.7/PathGrab-0.1.7-Windows-x64-Setup.exe)**
+**[macOS 13+ · Apple Silicon (.pkg)](https://github.com/tigu77/PathGrab/releases/download/v0.1.9/PathGrab-0.1.9-macOS-arm64.pkg)**　 · 　**[Windows x64 (Setup.exe)](https://github.com/tigu77/PathGrab/releases/download/v0.1.9/PathGrab-0.1.9-Windows-x64-Setup.exe)**
 
 ![PathGrab demo showing the parent folder, copying the full file path and dragging a PDF into a message](media/pathgrab.gif)
 
 O nome aparece acima da pasta que contém o arquivo. O botão à direita copia o caminho completo, incluindo o nome. Um ✓ confirma a cópia.
+
+O PathGrab reconhece caminhos que passam para a linha seguinte por falta de espaço e respeita as quebras de linha explícitas.
 
 1. No Mac, autorize o PathGrab em Ajustes do Sistema → Privacidade e Segurança → Acessibilidade. No Windows, execute o Setup.exe com .NET incluído.
 2. Posicione o ponteiro sobre um caminho existente e segure ⌥ no Mac ou Ctrl no Windows. Confira o nome e arraste o item para uma pasta ou área de anexos.

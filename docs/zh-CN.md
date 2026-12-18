@@ -4,11 +4,13 @@
 
 从文本中的路径直接拖动文件或文件夹。
 
-**[macOS 13+ · Apple Silicon (.pkg)](https://github.com/tigu77/PathGrab/releases/download/v0.1.7/PathGrab-0.1.7-macOS-arm64.pkg)**　 · 　**[Windows x64 (Setup.exe)](https://github.com/tigu77/PathGrab/releases/download/v0.1.7/PathGrab-0.1.7-Windows-x64-Setup.exe)**
+**[macOS 13+ · Apple Silicon (.pkg)](https://github.com/tigu77/PathGrab/releases/download/v0.1.9/PathGrab-0.1.9-macOS-arm64.pkg)**　 · 　**[Windows x64 (Setup.exe)](https://github.com/tigu77/PathGrab/releases/download/v0.1.9/PathGrab-0.1.9-Windows-x64-Setup.exe)**
 
 ![PathGrab demo showing the parent folder, copying the full file path and dragging a PDF into a message](media/pathgrab.gif)
 
 弹窗第一行显示文件名，第二行显示上级文件夹。点击右侧按钮可复制包含文件名的完整路径，成功后会短暂显示 ✓。
+
+路径因窗口宽度自动换行时仍可识别。真正的换行符会分隔文本。
 
 1. 在 Mac 的“系统设置 → 隐私与安全性 → 辅助功能”中允许 PathGrab。 Windows 用户请运行已包含 .NET 的 Setup.exe。
 2. 将指针放在现有路径上，在 Mac 上按住 ⌥，在 Windows 上按住 Ctrl。确认名称后，拖到文件夹或附件区域。

@@ -4,11 +4,13 @@
 
 直接從文字中的路徑拖曳檔案或檔案夾。
 
-**[macOS 13+ · Apple Silicon (.pkg)](https://github.com/tigu77/PathGrab/releases/download/v0.1.7/PathGrab-0.1.7-macOS-arm64.pkg)**　 · 　**[Windows x64 (Setup.exe)](https://github.com/tigu77/PathGrab/releases/download/v0.1.7/PathGrab-0.1.7-Windows-x64-Setup.exe)**
+**[macOS 13+ · Apple Silicon (.pkg)](https://github.com/tigu77/PathGrab/releases/download/v0.1.9/PathGrab-0.1.9-macOS-arm64.pkg)**　 · 　**[Windows x64 (Setup.exe)](https://github.com/tigu77/PathGrab/releases/download/v0.1.9/PathGrab-0.1.9-Windows-x64-Setup.exe)**
 
 ![PathGrab demo showing the parent folder, copying the full file path and dragging a PDF into a message](media/pathgrab.gif)
 
 彈出視窗第一行顯示檔名，第二行顯示上層檔案夾。按右側按鈕可複製含檔名的完整路徑，成功後會短暫顯示 ✓。
+
+路徑因視窗寬度自動換行時仍可辨識。遇到實際的換行符號時不會合併兩行。
 
 1. 在 Mac 的「系統設定 → 隱私權與安全性 → 輔助使用」允許 PathGrab。 Windows 使用者請執行內含 .NET 的 Setup.exe。
 2. 將游標放在現有路徑上，Mac 按住 ⌥，Windows 按住 Ctrl。確認名稱後，拖曳至檔案夾或附件區。

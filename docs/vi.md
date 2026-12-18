@@ -4,11 +4,13 @@
 
 Kéo tệp và thư mục trực tiếp từ đường dẫn trong văn bản.
 
-**[macOS 13+ · Apple Silicon (.pkg)](https://github.com/tigu77/PathGrab/releases/download/v0.1.7/PathGrab-0.1.7-macOS-arm64.pkg)**　 · 　**[Windows x64 (Setup.exe)](https://github.com/tigu77/PathGrab/releases/download/v0.1.7/PathGrab-0.1.7-Windows-x64-Setup.exe)**
+**[macOS 13+ · Apple Silicon (.pkg)](https://github.com/tigu77/PathGrab/releases/download/v0.1.9/PathGrab-0.1.9-macOS-arm64.pkg)**　 · 　**[Windows x64 (Setup.exe)](https://github.com/tigu77/PathGrab/releases/download/v0.1.9/PathGrab-0.1.9-Windows-x64-Setup.exe)**
 
 ![PathGrab demo showing the parent folder, copying the full file path and dragging a PDF into a message](media/pathgrab.gif)
 
 Tên tệp nằm trên thư mục cha. Nút bên phải sao chép đường dẫn đầy đủ gồm cả tên tệp. Dấu ✓ xác nhận đã sao chép.
+
+Đường dẫn tự động xuống dòng theo chiều rộng cửa sổ vẫn được đọc liền mạch. Các dòng được ngắt bằng Enter vẫn tách biệt.
 
 1. Trên Mac, cấp quyền cho PathGrab trong Cài đặt hệ thống → Quyền riêng tư & Bảo mật → Trợ năng. Trên Windows, chạy Setup.exe đã tích hợp .NET.
 2. Đặt con trỏ lên đường dẫn có thật và giữ ⌥ trên Mac hoặc Ctrl trên Windows. Kiểm tra tên rồi kéo mục đó vào thư mục hoặc vùng đính kèm.
