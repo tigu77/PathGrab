@@ -1,0 +1,16 @@
+#!/bin/sh
+# This package targets the current user's home. Never launch the GUI as root.
+uid=$(/usr/bin/stat -f '%u' /dev/console) || exit 0
+case "$uid" in ''|0|*[!0-9]*) exit 0 ;; esac
+user=$(/usr/bin/id -nu "$uid") || exit 0
+home=$(/usr/bin/dscl . -read "/Users/$user" NFSHomeDirectory | /usr/bin/sed 's/^NFSHomeDirectory: //')
+app="$home/Applications/PathGrab.app"
+[ -n "$home" ] && [ -x "$app/Contents/MacOS/PathGrab" ] || exit 0
+# Skip unattended installations or a different user's session.
+[ "$(/usr/bin/stat -f '%u' "$app")" = "$uid" ] || exit 0
+case "$(/usr/bin/id -u)" in
+    "$uid") /usr/bin/open "$app" ;;
+    0) /bin/launchctl asuser "$uid" /usr/bin/sudo -H -u "$user" /usr/bin/open "$app" ;;
+    *) exit 0 ;;
+esac || echo "PathGrab installed. Open it from ~/Applications to start."
+exit 0

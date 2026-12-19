@@ -4,10 +4,15 @@ permissions:
   contents: read
 jobs:
   mac:
-    runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-26, macos-15-intel]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - run: make mac test test-ui
+      - run: sh tests/mac-install.sh
   windows:
     runs-on: windows-latest
     steps:

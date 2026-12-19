@@ -7,8 +7,11 @@ mac: build/PathGrab.icns
 	mkdir -p $(APP)/Contents/MacOS $(APP)/Contents/Resources
 	cp build/PathGrab.icns build/MenuTemplate*.png $(APP)/Contents/Resources/
 	cp mac/Info.plist $(APP)/Contents/
-	MACOSX_DEPLOYMENT_TARGET=13.0 $(SWIFT) -O mac/*.swift -o $(APP)/Contents/MacOS/PathGrab
+	$(SWIFT) -target arm64-apple-macosx13.0 -O mac/*.swift -o build/PathGrab-arm64
+	$(SWIFT) -target x86_64-apple-macosx13.0 -O mac/*.swift -o build/PathGrab-x86_64
+	lipo -create build/PathGrab-arm64 build/PathGrab-x86_64 -output $(APP)/Contents/MacOS/PathGrab
 	sh tools/sign-mac.sh "$(APP)" "$(SIGN_IDENTITY)"
+	sh tools/check-mac.sh "$(APP)"
 test:
 	mkdir -p build
 	$(SWIFT) mac/Path.swift tests/main.swift -o build/tests
