@@ -4,7 +4,7 @@
 
 텍스트로 적힌 경로에서 파일이나 폴더를 바로 끌어 놓습니다.
 
-**[macOS 13+ · Apple Silicon (.pkg)](https://github.com/tigu77/PathGrab/releases/download/v0.1.12/PathGrab-0.1.12-macOS-arm64.pkg)**　 · 　**[Windows x64 (Setup.exe)](https://github.com/tigu77/PathGrab/releases/download/v0.1.12/PathGrab-0.1.12-Windows-x64-Setup.exe)**
+**[macOS 13+ · Apple Silicon (.pkg)](https://github.com/tigu77/PathGrab/releases/download/v1.0.0/PathGrab-1.0.0-macOS-arm64.pkg)**　 · 　**[Windows x64 (Setup.exe)](https://github.com/tigu77/PathGrab/releases/download/v1.0.0/PathGrab-1.0.0-Windows-x64-Setup.exe)**
 
 ![PathGrab demo showing the parent folder, copying the full file path and dragging a PDF into a message](media/pathgrab.gif)
 
@@ -12,7 +12,7 @@
 
 화면 너비 때문에 여러 줄로 꺾인 경로는 이어 읽습니다. Enter로 나뉜 줄은 합치지 않습니다. Windows는 드라이브 문자로 시작하는 절대 경로를 사용하세요. Windows에서는 `C:\Users\me`와 `C:/Users/me`를 모두 인식합니다. Mac에서는 앱이 현재 작업 폴더를 알려줄 때만 상대 경로가 인식됩니다.
 
-0.1.12부터 OS 표시 언어가 한국어이면 앱과 Windows 설치 프로그램이 한국어로, 그 외에는 영어로 표시됩니다. 설치할 때 언어 선택창은 뜨지 않습니다.
+OS 표시 언어가 한국어이면 앱과 Windows 설치 프로그램이 한국어로, 그 외에는 영어로 표시됩니다. 설치할 때 언어 선택창은 뜨지 않습니다.
 
 1. Mac에서는 PKG를 실행하고 사용자 응용 프로그램 폴더에서 PathGrab을 엽니다. 시스템 설정 → 개인정보 보호 및 보안 → 손쉬운 사용에서 허용하세요. Windows에서는 Setup.exe를 실행하면 .NET도 함께 설치됩니다. 두 설치 파일 모두 배포용 서명이 없어 실행이 차단될 수 있습니다.
 2. 실제로 존재하는 경로에 포인터를 놓고 Mac은 ⌥, Windows는 Ctrl을 누릅니다. 이름이 뜨면 확인하고 폴더나 첨부 영역으로 끌어 놓으세요.
@@ -51,7 +51,7 @@ Chrome과 Safari에서 일반 텍스트, 코드, 입력란, 한 줄의 여러 �
 
 #### VS Code 설정
 
-1. PathGrab v0.1.12을 설치하고 손쉬운 사용을 허용하세요.
+1. PathGrab v1.0.0을 설치하고 손쉬운 사용을 허용하세요.
 2. VS Code 설정(⌘,)에서 `editor.accessibilitySupport`를 검색해 **on**으로 바꾸세요. [화면 읽기 모드](https://code.visualstudio.com/docs/configure/accessibility/accessibility)에서는 코드 접기와 미니맵이 비활성화될 수 있습니다. 기본값은 **auto**입니다.
 3. 통합 터미널에서 `echo /System/Applications/Calculator.app`을 실행하세요. 출력된 경로 위에서 ⌥를 누르면 **Calculator.app**이 표시됩니다.
 

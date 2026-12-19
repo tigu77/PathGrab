@@ -1,8 +1,9 @@
-#define Version "0.1.12"
+#define Version "1.0.0"
 [Setup]
 AppId=org.pathgrab.desktop
 AppName=PathGrab
 AppVersion={#Version}
+VersionInfoVersion={#Version}.0
 AppPublisher=PathGrab contributors
 AppPublisherURL=https://github.com/tigu77/PathGrab
 DefaultDirName={localappdata}\Programs\PathGrab
