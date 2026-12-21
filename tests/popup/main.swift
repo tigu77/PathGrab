@@ -35,20 +35,45 @@ func checkShortcuts() {
             guard let window = NSApp.modalWindow else { fatalError("No editor") }
             func views(_ v: NSView) -> [NSView] { [v] + v.subviews.flatMap(views) }
             let all = views(window.contentView!)
-            let boxes = all.compactMap { $0 as? NSButton }
-            let shift = boxes.first { $0.title == "⇧ Shift" }!
-            precondition(shift.bounds.height > 0 && shift.visibleRect.height > 0)
-            shift.performClick(nil)
-            let list = all.compactMap { $0 as? NSPopUpButton }.first!
-            precondition(list.visibleRect.height > 0)
-            list.selectItem(withTitle: "F16")
-            boxes.first { $0.title == UI.save }!.performClick(nil)
+            let save = all.compactMap { $0 as? NSButton }.first { $0.title == UI.save }!
+            func send(_ type: NSEvent.EventType, _ flags: Shortcut.Flags, _ code: UInt16) {
+                NSApp.sendEvent(NSEvent.keyEvent(with: type, location: .zero, modifierFlags: flags,
+                    timestamp: 0, windowNumber: window.windowNumber, context: nil,
+                    characters: "", charactersIgnoringModifiers: "", isARepeat: false, keyCode: code)!)
+            }
+            send(.keyDown, [], 5)
+            precondition(!save.isEnabled)
+            send(.flagsChanged, .control, 59)
+            send(.flagsChanged, [.control,.option], 58)
+            send(.flagsChanged, .control, 58)
+            send(.flagsChanged, [], 59)
+            let preview = all.compactMap { $0 as? NSTextField }.first { $0.stringValue == two.title }!
+            precondition(save.isEnabled && preview.visibleRect.height > 0)
+            let flags: Shortcut.Flags = [.control,.option,.shift]
+            send(.flagsChanged, flags, 56)
+            send(.keyDown, flags, 106)
+            send(.flagsChanged, .option, 56)
+            send(.flagsChanged, [], 58)
+            precondition(preview.stringValue == Shortcut(flags,106).title)
+            save.performClick(nil)
         }
         RunLoop.main.add(timer, forMode: .modalPanel)
         binding.edit(defaults: prefs)
         precondition(binding.current == Shortcut([.control,.option,.shift],106))
         precondition(binding.current == Shortcut.load(prefs))
-        print("Editor and registration OK")
+        let cancel = Timer(timeInterval: 0.2, repeats: false) { _ in
+            let window = NSApp.modalWindow!
+            for code: UInt16 in [5,53] {
+                NSApp.sendEvent(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [],
+                    timestamp: 0, windowNumber: window.windowNumber, context: nil,
+                    characters: "", charactersIgnoringModifiers: "", isARepeat: false, keyCode: code)!)
+            }
+        }
+        RunLoop.main.add(cancel, forMode: .modalPanel)
+        binding.edit(defaults: prefs)
+        precondition(binding.current == Shortcut([.control,.option,.shift],106))
+        precondition(binding.current == Shortcut.load(prefs))
+        print("Editor, registration and cancellation OK")
     }
 }
 checkShortcuts()

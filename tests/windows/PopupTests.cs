@@ -95,18 +95,28 @@ static class PopupTests
         using (var timer = new Timer { Interval = 200 }) {
             timer.Tick += (_, _) => {
                 timer.Stop();
-                var dialog = Application.OpenForms.Cast<Form>().Single();
+                var dialog = Application.OpenForms.OfType<ShortcutBinding.Recorder>().Single();
                 var layout = dialog.Controls.OfType<FlowLayoutPanel>().Single();
-                var rows = layout.Controls.OfType<FlowLayoutPanel>().ToArray();
-                var shift = rows[0].Controls.OfType<CheckBox>().Single(b => b.Text == "Shift");
-                if (!shift.Visible || !dialog.ClientRectangle.Contains(dialog.RectangleToClient(
-                    shift.RectangleToScreen(shift.ClientRectangle)))) throw new Exception("Shortcut UI clipped");
-                shift.Checked = true;
-                ((Button)dialog.AcceptButton!).PerformClick();
+                var preview = layout.Controls.OfType<Label>().Last();
+                var save = (Button)dialog.AcceptButton!;
+                void Press(Keys key) {
+                    var msg = Message.Create(dialog.Handle, 0x100, (IntPtr)key, IntPtr.Zero);
+                    if (!dialog.PreProcessMessage(ref msg)) throw new Exception("Missed key");
+                }
+                Press(Keys.G);
+                if (save.Enabled) throw new Exception("Allowed plain typing");
+                Press(Keys.ControlKey);
+                if (!save.Enabled || preview.Text != "Ctrl") throw new Exception("Modifier not captured");
+                dialog.Record(Mods.Ctrl, Keys.ShiftKey);
+                if (preview.Text != "Ctrl + Shift") throw new Exception("Modifier combination failed");
+                dialog.Record(Mods.Ctrl | Mods.Shift | Mods.Alt, Keys.F16);
+                if (!preview.Visible || preview.Text != "Ctrl + Alt + Shift + F16")
+                    throw new Exception("Shortcut preview failed");
+                save.PerformClick();
             };
             timer.Start();
             editor.Edit(basic);
-            if (editor.Current != new Shortcut(Mods.Ctrl | Mods.Shift, Keys.None))
+            if (editor.Current != new Shortcut(Mods.Ctrl | Mods.Shift | Mods.Alt, Keys.F16))
                 throw new Exception("Shortcut editor failed");
         }
         Grab.CheckLanguages();

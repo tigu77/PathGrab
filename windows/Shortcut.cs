@@ -69,8 +69,35 @@ internal sealed class ShortcutBinding : IDisposable
         Current = null;
     }
 
+    internal sealed class Recorder : Form {
+        internal Action<Shortcut>? Preview;
+
+        protected override bool ProcessCmdKey(ref Message msg, Keys keyData) {
+            var key = keyData & Keys.KeyCode;
+            if (key == Keys.Escape) { DialogResult = DialogResult.Cancel; return true; }
+            var mods = (keyData.HasFlag(Keys.Control) ? Mods.Ctrl : 0) |
+                (keyData.HasFlag(Keys.Alt) ? Mods.Alt : 0) |
+                (keyData.HasFlag(Keys.Shift) ? Mods.Shift : 0) |
+                (Pressed & Mods.Win);
+            if (mods == 0 && key is Keys.Return or Keys.Tab) return base.ProcessCmdKey(ref msg, keyData);
+            if ((msg.LParam.ToInt64() & (1L << 30)) != 0) return true;
+            Record(mods, key);
+            return true;
+        }
+        internal void Record(Mods mods, Keys key) {
+            Mods added = key switch {
+                Keys.ControlKey or Keys.LControlKey or Keys.RControlKey => Mods.Ctrl,
+                Keys.ShiftKey or Keys.LShiftKey or Keys.RShiftKey => Mods.Shift,
+                Keys.Menu or Keys.LMenu or Keys.RMenu => Mods.Alt,
+                Keys.LWin or Keys.RWin => Mods.Win,
+                _ => 0
+            };
+            Preview?.Invoke(new Shortcut(mods | added, added == 0 ? key : Keys.None));
+        }
+    }
+
     internal void Edit(Shortcut initial) {
-        using var form = new Form {
+        using var form = new Recorder {
             Text = "PathGrab · " + Text("Activation key", "활성화 키"),
             StartPosition = FormStartPosition.CenterScreen,
             FormBorderStyle = FormBorderStyle.FixedDialog, MinimizeBox = false, MaximizeBox = false,
@@ -80,21 +107,13 @@ internal sealed class ShortcutBinding : IDisposable
             WrapContents = false, Dock = DockStyle.Fill };
         form.Controls.Add(layout);
         layout.Controls.Add(new Label { AutoSize = true, Text = Text(
-            "Choose one or more modifiers.\nAn extra key reserves the shortcut across apps.",
-            "보조 키를 하나 이상 선택하세요.\n추가 키를 지정하면 모든 앱에서 이 조합을 PathGrab이 사용합니다.") });
-        var row = new FlowLayoutPanel { AutoSize = true, WrapContents = false };
-        layout.Controls.Add(row);
-        var boxes = Shortcut.Options.Select(m => new CheckBox {
-            AutoSize = true, Checked = (initial.Modifiers & m) != 0, Text = m.ToString()
-        }).ToArray();
-        row.Controls.AddRange(boxes);
-        var extra = new FlowLayoutPanel { AutoSize = true, WrapContents = false };
-        layout.Controls.Add(extra);
-        extra.Controls.Add(new Label { AutoSize = true, Anchor = AnchorStyles.Left, Text = Text("Extra key", "추가 키") });
-        var list = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList };
-        list.Items.AddRange(Shortcut.Extras.Select(Shortcut.Label).ToArray());
-        list.SelectedIndex = Array.IndexOf(Shortcut.Extras, initial.Key);
-        extra.Controls.Add(list);
+            "Press your shortcut, then press Enter to save.\nModifiers alone work too. Esc cancels.",
+            "원하는 키를 함께 누르고 Enter로 저장하세요.\n보조 키만 눌러도 됩니다. Esc로 취소할 수 있습니다.") });
+        var preview = new Label { Text = initial.ToString(), AutoSize = true,
+            MinimumSize = new System.Drawing.Size(300, 48), TextAlign = System.Drawing.ContentAlignment.MiddleCenter,
+            BackColor = System.Drawing.SystemColors.Window, BorderStyle = BorderStyle.FixedSingle,
+            Margin = new Padding(3, 10, 3, 10) };
+        layout.Controls.Add(preview);
         var buttons = new FlowLayoutPanel { AutoSize = true, Anchor = AnchorStyles.Right };
         layout.Controls.Add(buttons);
         var save = new Button { Text = Text("Save", "저장"), AutoSize = true };
@@ -102,15 +121,28 @@ internal sealed class ShortcutBinding : IDisposable
         buttons.Controls.AddRange(new Control[] { save, cancel });
         form.CancelButton = cancel;
         form.AcceptButton = save;
-        save.Click += (_, _) => {
-            Mods mods = 0;
-            for (int i = 0; i < boxes.Length; i++) if (boxes[i].Checked) mods |= Shortcut.Options[i];
-            var next = new Shortcut(mods, Shortcut.Extras[list.SelectedIndex]);
-            if (Bind(next)) form.DialogResult = DialogResult.OK;
-            else MessageBox.Show(form, mods == 0 ?
-                Text("Choose at least one modifier.", "보조 키를 하나 이상 선택하세요.") :
-                Text("Shortcut unavailable. Choose another combination.", "등록할 수 없는 조합입니다. 다른 조합을 선택하세요."), "PathGrab");
+        var next = initial;
+        form.Preview = choice => {
+            next = choice;
+            save.Enabled = choice.Valid;
+            preview.Text = choice.Valid ? choice.ToString() : choice.Modifiers == 0
+                ? Text("Include a modifier key", "보조 키를 함께 누르세요")
+                : Text("Try another key", "다른 키를 눌러 주세요");
         };
-        form.ShowDialog();
+        save.Click += (_, _) => {
+            if (Bind(next)) form.DialogResult = DialogResult.OK;
+            else {
+                preview.Text = Text("Shortcut unavailable. Try another.", "다른 조합을 눌러 주세요.");
+                save.Enabled = false;
+            }
+        };
+        var previous = Current;
+        if (id != 0) {
+            UnregisterHotKey(IntPtr.Zero, id);
+            id = 0;
+            Current = null;
+        }
+        try { form.ShowDialog(); }
+        finally { if (Current == null && previous is Shortcut old) Bind(old); }
     }
 }

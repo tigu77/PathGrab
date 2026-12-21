@@ -71,34 +71,66 @@ final class ShortcutBinding {
         let alert = NSAlert()
         alert.messageText = UI.activation
         alert.informativeText = UI.shortcutHint
-        alert.addButton(withTitle: UI.save)
+        let save = alert.addButton(withTitle: UI.save)
         alert.addButton(withTitle: UI.cancel)
-        let boxes = Shortcut.modifiers.map { flag, name, _ in
-            let box = NSButton(checkboxWithTitle: name, target: nil, action: nil)
-            box.state = initial.flags.contains(flag) ? .on : .off
-            return box
+        let preview = NSTextField(labelWithString: initial.title)
+        preview.font = .systemFont(ofSize: 16, weight: .semibold)
+        preview.alignment = .center
+        preview.maximumNumberOfLines = 2
+        preview.lineBreakMode = .byWordWrapping
+        let box = NSBox(frame: NSRect(x: 0, y: 0, width: 320, height: 64))
+        box.boxType = .custom
+        box.cornerRadius = 9
+        box.borderColor = .separatorColor
+        box.fillColor = .controlBackgroundColor
+        box.addSubview(preview)
+        preview.translatesAutoresizingMaskIntoConstraints = false
+        NSLayoutConstraint.activate([
+            preview.centerYAnchor.constraint(equalTo: box.centerYAnchor),
+            preview.leadingAnchor.constraint(equalTo: box.leadingAnchor, constant: 6),
+            preview.trailingAnchor.constraint(equalTo: box.trailingAnchor, constant: -6)
+        ])
+        alert.accessoryView = box
+        // Let the editor receive even the currently registered shortcut.
+        let previous = current
+        if let token {
+            UnregisterEventHotKey(token)
+            self.token = nil
+            current = nil
         }
-        let popup = NSPopUpButton()
-        popup.addItems(withTitles: [UI.none] + Shortcut.keys.map { $0.0 })
-        popup.selectItem(at: (Shortcut.keys.firstIndex { $0.1 == initial.code } ?? -1) + 1)
-        let row = NSStackView(views: [NSTextField(labelWithString: UI.extra), popup])
-        let stack = NSStackView(views: boxes + [row])
-        stack.orientation = .vertical
-        stack.alignment = .leading
-        stack.spacing = 9
-        stack.frame.size = NSSize(width: 290, height: stack.fittingSize.height)
-        alert.accessoryView = stack
+        defer { if current == nil, let previous { _ = bind(previous) } }
+        var selected = initial
+        var last = NSEvent.modifierFlags.intersection(Shortcut.mask)
         NSApp.activate(ignoringOtherApps: true)
+        let monitor = NSEvent.addLocalMonitorForEvents(matching: [.flagsChanged, .keyDown]) { event in
+            guard event.window === alert.window || (event.window == nil && alert.window.isKeyWindow) else { return event }
+            let flags = event.modifierFlags.intersection(Shortcut.mask)
+            if event.type == .flagsChanged {
+                // Releases must not overwrite the full chord with its last modifier.
+                let added = flags.subtracting(last)
+                last = flags
+                guard !added.isEmpty else { return event }
+                selected = Shortcut(flags)
+            } else {
+                if event.keyCode == 53 { NSApp.abortModal(); return nil }
+                if flags.isEmpty && [36, 76, 48].contains(event.keyCode) { return event }
+                guard !event.isARepeat else { return nil }
+                selected = Shortcut(flags, event.keyCode)
+            }
+            save.isEnabled = selected.valid
+            preview.textColor = selected.valid ? .labelColor : .systemRed
+            preview.stringValue = selected.valid ? selected.title :
+                (flags.isEmpty ? UI.needModifier : UI.unsupported)
+            return nil
+        }
+        defer { if let monitor { NSEvent.removeMonitor(monitor) } }
         while alert.runModal() == .alertFirstButtonReturn {
-            var flags = Shortcut.Flags()
-            for (i,box) in boxes.enumerated() where box.state == .on { flags.insert(Shortcut.modifiers[i].0) }
-            let index = popup.indexOfSelectedItem
-            let selected = Shortcut(flags, index > 0 ? Shortcut.keys[index-1].1 : nil)
             if bind(selected) {
                 defaults.set(try? JSONEncoder().encode(selected), forKey: "shortcut")
                 return
             }
-            alert.informativeText = flags.isEmpty ? UI.needModifier : UI.conflict
+            alert.informativeText = UI.conflict
+            save.isEnabled = false
         }
     }
 }
