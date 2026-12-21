@@ -35,3 +35,21 @@ test-ui:
 	build/uitest -AppleLanguages '(ko-KR,en)' --expect-ko
 	build/uitest -AppleLanguages '(en-US,ko)'
 	build/uitest -AppleLanguages '(ja-JP,ko)'
+
+.PHONY: update-signer
+update-signer:
+	mkdir -p build
+	$(SWIFT) tools/SignUpdates.swift -o build/SignUpdates
+	codesign --force --sign "$(SIGN_IDENTITY)" --identifier org.pathgrab.update-signer build/SignUpdates
+
+.PHONY: test-update
+test-update:
+	mkdir -p build
+	$(SWIFT) mac/UI.swift mac/Updates.swift tests/update/main.swift -o build/update-test
+	build/update-test
+
+.PHONY: sign-updates
+sign-updates: update-signer
+	test -n "$(RELEASE_DIR)"
+	(cd "$(RELEASE_DIR)" && shasum -a 256 -c SHA256SUMS.txt)
+	@pub=$$(build/SignUpdates "$(RELEASE_DIR)/SHA256SUMS.txt") && test -n "$$pub" && grep -Fq "$$pub" mac/Updates.swift && grep -Fq "$$pub" windows/Updates.cs

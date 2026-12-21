@@ -69,6 +69,12 @@ Hover over any visible part of a long path that wraps across lines. PathGrab rea
 
 PathGrab registers for the current user on first launch. Clear **Start at login** in the Mac menu bar or Windows tray to turn it off. Your choice survives updates. If macOS asks for approval, use System Settings → General → Login Items.
 
+### Manual updates
+
+Choose **Check for Updates…** in the Mac menu bar or Windows tray. PathGrab contacts GitHub only when you choose this command. It checks the latest stable release, asks before downloading the installer, verifies it and restarts after installation. No paths, screen contents or shortcut settings are sent. GitHub receives normal request information including your IP address and the app version. The Mac installer targets `~/Applications`, including when you started from a ZIP.
+
+The updater requires a [signed checksum file](docs/release-updates.md) and a matching SHA-256 digest. OS security prompts may still appear. Versions through 1.0.2 require a manual download to get this menu.
+
 ### Optional OCR
 
 OCR starts **on** and remembers your choice. Turn it off in the Mac menu bar or Windows tray under **Screen text recognition (OCR)**.

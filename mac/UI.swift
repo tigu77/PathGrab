@@ -7,7 +7,7 @@ enum UI {
         return Locale(identifier: first).language.languageCode?.identifier == "ko"
     }
     private static let korean = usesKorean(Locale.preferredLanguages)
-    private static func text(_ english: String, _ koreanText: String) -> String {
+    static func text(_ english: String, _ koreanText: String) -> String {
         korean ? koreanText : english
     }
 

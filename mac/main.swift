@@ -2,6 +2,7 @@ import Cocoa
 
 final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private let login = LoginItem()
+    @MainActor private lazy var updates = UpdateMenu()
     func menuWillOpen(_ menu: NSMenu) {
         login.refresh()
         updateOCRItem()
@@ -81,6 +82,7 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
             menu.addItem(ocrItem)
             updateOCRItem()
         }
+        updates.add(to: menu)
         menu.addItem(withTitle: UI.quit, action: #selector(quit), keyEquivalent: "q").target = self
         status.menu = menu
         menu.delegate = self

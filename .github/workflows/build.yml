@@ -11,7 +11,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
-      - run: make mac test test-ui
+      - run: make mac test test-ui test-update
       - run: sh tests/mac-install.sh
   windows:
     runs-on: windows-latest
