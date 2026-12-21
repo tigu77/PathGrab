@@ -2,7 +2,7 @@
 
 **Drag and drop files directly from paths in text.** PathGrab is an open-source menu bar app for macOS and system tray utility for Windows. Hover over a local file or folder path in a chat, browser or terminal, hold **⌥ Option** on Mac or **Ctrl** on Windows, then drag the file to a folder, email or upload field.
 
-**[macOS 13+ · Intel & Apple Silicon (.pkg)](https://github.com/tigu77/PathGrab/releases/download/v1.0.1/PathGrab-1.0.1-macOS-universal.pkg)**　 · 　**[Windows x64 (Setup.exe)](https://github.com/tigu77/PathGrab/releases/download/v1.0.1/PathGrab-1.0.1-Windows-x64-Setup.exe)**
+**[macOS 13+ · Intel & Apple Silicon (.pkg)](https://github.com/tigu77/PathGrab/releases/download/v1.0.2/PathGrab-1.0.2-macOS-universal.pkg)**　 · 　**[Windows x64 (Setup.exe)](https://github.com/tigu77/PathGrab/releases/download/v1.0.2/PathGrab-1.0.2-Windows-x64-Setup.exe)**
 
 ![PathGrab demo showing the parent folder, copying the full file path and dragging a PDF into a message](docs/media/pathgrab.gif)
 
@@ -17,7 +17,7 @@ The app and Windows installer use Korean when the OS display language is Korean 
 - **Mac** — Quit any running copy. Run the PKG. PathGrab opens automatically in the menu bar. If needed, open it from `~/Applications`. Allow PathGrab in System Settings → Privacy & Security → Accessibility. The app is self-signed and the installer is unsigned. Apple has not notarized the app. macOS may block it.
 - **Windows** — Run Setup and launch PathGrab from Start. The installer includes the .NET runtime and installs for the current user. Windows may warn about the unsigned installer.
 
-[v1.0.1 release notes](https://github.com/tigu77/PathGrab/releases/tag/v1.0.1) · [SHA-256 checksums](https://github.com/tigu77/PathGrab/releases/download/v1.0.1/SHA256SUMS.txt)
+[v1.0.2 release notes](https://github.com/tigu77/PathGrab/releases/tag/v1.0.2) · [SHA-256 checksums](https://github.com/tigu77/PathGrab/releases/download/v1.0.2/SHA256SUMS.txt)
 
 ### Languages
 
@@ -49,7 +49,7 @@ Allow PathGrab in **System Settings → Privacy & Security → Accessibility**. 
 
 #### VS Code setup
 
-1. Install PathGrab v1.0.1 and allow Accessibility access.
+1. Install PathGrab v1.0.2 and allow Accessibility access.
 2. Open VS Code Settings (⌘,) and search for `editor.accessibilitySupport`. Set **Editor: Accessibility Support** to **on**. [Screen reader mode](https://code.visualstudio.com/docs/configure/accessibility/accessibility) can disable code folding and the minimap. Choose **auto** to restore the default.
 3. In the integrated terminal, run `echo /System/Applications/Calculator.app`. Hold ⌥ over the output. The preview should show **Calculator.app**.
 

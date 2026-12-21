@@ -4,7 +4,7 @@
 
 텍스트로 적힌 경로에서 파일이나 폴더를 바로 끌어 놓습니다.
 
-**[macOS 13+ · Intel & Apple Silicon (.pkg)](https://github.com/tigu77/PathGrab/releases/download/v1.0.1/PathGrab-1.0.1-macOS-universal.pkg)**　 · 　**[Windows x64 (Setup.exe)](https://github.com/tigu77/PathGrab/releases/download/v1.0.1/PathGrab-1.0.1-Windows-x64-Setup.exe)**
+**[macOS 13+ · Intel & Apple Silicon (.pkg)](https://github.com/tigu77/PathGrab/releases/download/v1.0.2/PathGrab-1.0.2-macOS-universal.pkg)**　 · 　**[Windows x64 (Setup.exe)](https://github.com/tigu77/PathGrab/releases/download/v1.0.2/PathGrab-1.0.2-Windows-x64-Setup.exe)**
 
 ![PathGrab demo showing the parent folder, copying the full file path and dragging a PDF into a message](media/pathgrab.gif)
 
@@ -52,7 +52,7 @@ Chrome과 Safari에서 일반 텍스트, 코드, 입력란, 한 줄의 여러 �
 
 #### VS Code 설정
 
-1. PathGrab v1.0.1을 설치하고 손쉬운 사용을 허용하세요.
+1. PathGrab v1.0.2을 설치하고 손쉬운 사용을 허용하세요.
 2. VS Code 설정(⌘,)에서 `editor.accessibilitySupport`를 검색해 **on**으로 바꾸세요. [화면 읽기 모드](https://code.visualstudio.com/docs/configure/accessibility/accessibility)에서는 코드 접기와 미니맵이 비활성화될 수 있습니다. 기본값은 **auto**입니다.
 3. 통합 터미널에서 `echo /System/Applications/Calculator.app`을 실행하세요. 출력된 경로 위에서 ⌥를 누르면 **Calculator.app**이 표시됩니다.
 
