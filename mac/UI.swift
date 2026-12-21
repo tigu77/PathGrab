@@ -15,6 +15,7 @@ enum UI {
     static let needModifier = text("Include a modifier key", "보조 키를 함께 누르세요")
     static let unsupported = text("Try another key", "다른 키를 눌러 주세요")
     static let conflict = text("Shortcut unavailable. Try another combination.", "등록할 수 없는 조합입니다. 다른 조합을 눌러 주세요.")
+    static let resetShortcut = text("Restore default (Option)", "기본값으로 초기화 (Option)")
     static let save = text("Save", "저장")
     static let cancel = text("Cancel", "취소")
     static let activation = text("Activation key", "활성화 키")

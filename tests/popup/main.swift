@@ -61,19 +61,28 @@ func checkShortcuts() {
         binding.edit(defaults: prefs)
         precondition(binding.current == Shortcut([.control,.option,.shift],106))
         precondition(binding.current == Shortcut.load(prefs))
-        let cancel = Timer(timeInterval: 0.2, repeats: false) { _ in
-            let window = NSApp.modalWindow!
-            for code: UInt16 in [5,53] {
-                NSApp.sendEvent(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [],
-                    timestamp: 0, windowNumber: window.windowNumber, context: nil,
-                    characters: "", charactersIgnoringModifiers: "", isARepeat: false, keyCode: code)!)
+        for saveReset in [false, true] {
+            let resetTimer = Timer(timeInterval: 0.2, repeats: false) { _ in
+                let window = NSApp.modalWindow!
+                func buttons(_ v: NSView) -> [NSButton] {
+                    [v].compactMap { $0 as? NSButton } + v.subviews.flatMap(buttons)
+                }
+                let controls = buttons(window.contentView!)
+                controls.first { $0.title == UI.resetShortcut }!.performClick(nil)
+                if saveReset {
+                    controls.first { $0.title == UI.save }!.performClick(nil)
+                } else {
+                    NSApp.sendEvent(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [],
+                        timestamp: 0, windowNumber: window.windowNumber, context: nil,
+                        characters: "", charactersIgnoringModifiers: "", isARepeat: false, keyCode: 53)!)
+                }
             }
+            RunLoop.main.add(resetTimer, forMode: .modalPanel)
+            binding.edit(defaults: prefs)
+            let expected = saveReset ? Shortcut(.option) : Shortcut([.control,.option,.shift],106)
+            precondition(binding.current == expected && Shortcut.load(prefs) == expected)
         }
-        RunLoop.main.add(cancel, forMode: .modalPanel)
-        binding.edit(defaults: prefs)
-        precondition(binding.current == Shortcut([.control,.option,.shift],106))
-        precondition(binding.current == Shortcut.load(prefs))
-        print("Editor, registration and cancellation OK")
+        print("Editor, registration, cancellation and reset OK")
     }
 }
 checkShortcuts()

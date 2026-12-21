@@ -114,6 +114,11 @@ internal sealed class ShortcutBinding : IDisposable
             BackColor = System.Drawing.SystemColors.Window, BorderStyle = BorderStyle.FixedSingle,
             Margin = new Padding(3, 10, 3, 10) };
         layout.Controls.Add(preview);
+        var reset = new Button { Text = Text("Restore default (Ctrl)", "기본값으로 초기화 (Ctrl)"),
+            AutoSize = true, Anchor = AnchorStyles.None, FlatStyle = FlatStyle.Flat };
+        reset.FlatAppearance.BorderSize = 0;
+        reset.Click += (_, _) => form.Record(Mods.Ctrl, Keys.None);
+        layout.Controls.Add(reset);
         var buttons = new FlowLayoutPanel { AutoSize = true, Anchor = AnchorStyles.Right };
         layout.Controls.Add(buttons);
         var save = new Button { Text = Text("Save", "저장"), AutoSize = true };

@@ -66,6 +66,9 @@ final class ShortcutBinding {
         return true
     }
 
+    private var resetPreview: (() -> Void)?
+    @objc private func restoreDefault() { resetPreview?() }
+
     func edit(defaults: UserDefaults = .standard) {
         let initial = current ?? Shortcut.load(defaults)
         let alert = NSAlert()
@@ -90,7 +93,15 @@ final class ShortcutBinding {
             preview.leadingAnchor.constraint(equalTo: box.leadingAnchor, constant: 6),
             preview.trailingAnchor.constraint(equalTo: box.trailingAnchor, constant: -6)
         ])
-        alert.accessoryView = box
+        let container = NSView(frame: NSRect(x: 0, y: 0, width: 320, height: 100))
+        box.setFrameOrigin(NSPoint(x: 0, y: 36))
+        container.addSubview(box)
+        let reset = NSButton(title: UI.resetShortcut, target: self, action: #selector(restoreDefault))
+        reset.bezelStyle = .inline
+        reset.sizeToFit()
+        reset.setFrameOrigin(NSPoint(x: (container.bounds.width - reset.frame.width)/2, y: 5))
+        container.addSubview(reset)
+        alert.accessoryView = container
         // Let the editor receive even the currently registered shortcut.
         let previous = current
         if let token {
@@ -100,6 +111,16 @@ final class ShortcutBinding {
         }
         defer { if current == nil, let previous { _ = bind(previous) } }
         var selected = initial
+        func show(_ choice: Shortcut) {
+            selected = choice
+            save.isEnabled = choice.valid
+            preview.textColor = choice.valid ? .labelColor : .systemRed
+            preview.stringValue = choice.valid ? choice.title :
+                (choice.flags.isEmpty ? UI.needModifier : UI.unsupported)
+            alert.informativeText = UI.shortcutHint
+        }
+        resetPreview = { show(Shortcut(.option)) }
+        defer { resetPreview = nil }
         var last = NSEvent.modifierFlags.intersection(Shortcut.mask)
         NSApp.activate(ignoringOtherApps: true)
         let monitor = NSEvent.addLocalMonitorForEvents(matching: [.flagsChanged, .keyDown]) { event in
@@ -110,17 +131,13 @@ final class ShortcutBinding {
                 let added = flags.subtracting(last)
                 last = flags
                 guard !added.isEmpty else { return event }
-                selected = Shortcut(flags)
+                show(Shortcut(flags))
             } else {
                 if event.keyCode == 53 { NSApp.abortModal(); return nil }
                 if flags.isEmpty && [36, 76, 48].contains(event.keyCode) { return event }
                 guard !event.isARepeat else { return nil }
-                selected = Shortcut(flags, event.keyCode)
+                show(Shortcut(flags, event.keyCode))
             }
-            save.isEnabled = selected.valid
-            preview.textColor = selected.valid ? .labelColor : .systemRed
-            preview.stringValue = selected.valid ? selected.title :
-                (flags.isEmpty ? UI.needModifier : UI.unsupported)
             return nil
         }
         defer { if let monitor { NSEvent.removeMonitor(monitor) } }

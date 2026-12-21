@@ -105,6 +105,8 @@ static class PopupTests
                 }
                 Press(Keys.G);
                 if (save.Enabled) throw new Exception("Allowed plain typing");
+                layout.Controls.OfType<Button>().Single().PerformClick();
+                if (!save.Enabled || preview.Text != "Ctrl") throw new Exception("Reset failed");
                 Press(Keys.ControlKey);
                 if (!save.Enabled || preview.Text != "Ctrl") throw new Exception("Modifier not captured");
                 dialog.Record(Mods.Ctrl, Keys.ShiftKey);
@@ -118,6 +120,19 @@ static class PopupTests
             editor.Edit(basic);
             if (editor.Current != new Shortcut(Mods.Ctrl | Mods.Shift | Mods.Alt, Keys.F16))
                 throw new Exception("Shortcut editor failed");
+        }
+        using (var editor = new ShortcutBinding())
+        using (var timer = new Timer { Interval = 200 }) {
+            if (!editor.Bind(combo with { Key = Keys.None })) throw new Exception("Setup failed");
+            timer.Tick += (_, _) => {
+                timer.Stop();
+                var dialog = Application.OpenForms.OfType<ShortcutBinding.Recorder>().Single();
+                dialog.Controls.OfType<FlowLayoutPanel>().Single().Controls.OfType<Button>().Single().PerformClick();
+                ((Button)dialog.AcceptButton!).PerformClick();
+            };
+            timer.Start();
+            editor.Edit(editor.Current!.Value);
+            if (editor.Current != basic) throw new Exception("Reset save failed");
         }
         Grab.CheckLanguages();
         using var popup = new Grab();
