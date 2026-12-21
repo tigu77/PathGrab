@@ -6,9 +6,9 @@ using System.Windows.Forms;
 
 sealed partial class Grab : Form
 {
-    [System.Runtime.InteropServices.DllImport("user32.dll")]
-    static extern short GetKeyState(int key);
-    static bool CtrlHeld => GetKeyState((int)Keys.ControlKey) < 0;
+    static readonly ShortcutBinding binding = new();
+    static bool editing;
+    static bool Held => !editing && binding.Held;
     readonly ToolStripMenuItem moves, ocr;
     const string SettingsKey = @"HKEY_CURRENT_USER\Software\PathGrab";
     static ToolStripMenuItem OcrItem() => new(Language.Ocr) {
@@ -32,7 +32,24 @@ sealed partial class Grab : Form
         var moves = new ToolStripMenuItem(Language.Text("Allow moves", "이동 허용")) { CheckOnClick = true };
         var ocr = OcrItem();
         using var menu = new ContextMenuStrip();
-        menu.Items.Add(Language.Text("Hold Ctrl to drag or copy a path", "경로 위에서 Ctrl을 누른 채 드래그하거나 복사하세요")).Enabled = false;
+        using var registration = binding;
+        var saved = Shortcut.Decode(Microsoft.Win32.Registry.GetValue(SettingsKey, "Shortcut", null));
+        binding.Bind(saved);
+        string Caption() => Language.Text("Activation key", "활성화 키") + "    " +
+            (binding.Current?.ToString() ?? "⚠ " + saved) + "…";
+        menu.Items.Add(Caption(), null, (sender, _) => {
+            if (editing) return;
+            editing = true;
+            try {
+                if (grab != null) { grab.generation++; grab.Tick(false); }
+                binding.Edit(saved);
+                if (binding.Current is Shortcut choice && choice != saved) {
+                    saved = choice;
+                    Microsoft.Win32.Registry.SetValue(SettingsKey, "Shortcut", saved.Packed);
+                }
+                ((ToolStripItem)sender!).Text = Caption();
+            } finally { editing = false; }
+        });
         menu.Items.Add(moves);
         menu.Items.Add(ocr);
         menu.Items.Add(Login.CreateItem(menu));
@@ -45,11 +62,11 @@ sealed partial class Grab : Form
         using var tray = new NotifyIcon {
             Icon = appIcon, Text = "PathGrab", ContextMenuStrip = menu, Visible = true
         };
-        // Keep the original sampling interval. Create the popup only on first Ctrl.
+        // Keep the original sampling interval. Create the popup only on first activation.
         using var timer = new Timer { Interval = 80 };
         bool active = false;
         timer.Tick += (_, _) => {
-            bool held = CtrlHeld;
+            bool held = Held;
             if (!held && !active) return;
             if (grab == null) {
                 grab = new Grab(moves, ocr) { Icon = appIcon };
@@ -98,7 +115,7 @@ sealed partial class Grab : Form
         checkedAt = Environment.TickCount64;
         int ticket = generation;
         bool Current() => !IsDisposed && ticket == generation && anchor == p && Cursor.Position == p &&
-            CtrlHeld && MouseButtons == MouseButtons.None;
+            Held && MouseButtons == MouseButtons.None;
         busy = true;
         Rectangle surface = default;
         string? result;

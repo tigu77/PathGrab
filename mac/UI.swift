@@ -11,6 +11,13 @@ enum UI {
         korean ? koreanText : english
     }
 
+    static let shortcutHint = text("Choose one or more modifiers. An extra key reserves the shortcut across apps.", "보조 키를 하나 이상 선택하세요. 추가 키를 지정하면 모든 앱에서 이 조합을 PathGrab이 사용합니다.")
+    static let needModifier = text("Choose at least one modifier.", "보조 키를 하나 이상 선택하세요.")
+    static let conflict = text("Shortcut unavailable. Choose another combination.", "등록할 수 없는 조합입니다. 다른 조합을 선택하세요.")
+    static let extra = text("Extra key", "추가 키")
+    static let none = text("None", "없음")
+    static let save = text("Save", "저장")
+    static let cancel = text("Cancel", "취소")
     static let activation = text("Activation key", "활성화 키")
     static let click = text("Click", "클릭")
     static let drag = text("Drag", "드래그")

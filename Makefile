@@ -31,7 +31,7 @@ test-ocr:
 .PHONY: test-ui
 test-ui:
 	mkdir -p build
-	$(SWIFT) mac/UI.swift mac/GrabView.swift mac/Preferences.swift mac/Path.swift tests/popup/main.swift -o build/uitest
+	$(SWIFT) mac/UI.swift mac/GrabView.swift mac/Preferences.swift mac/Shortcut.swift mac/Path.swift tests/popup/main.swift -o build/uitest
 	build/uitest -AppleLanguages '(ko-KR,en)' --expect-ko
 	build/uitest -AppleLanguages '(en-US,ko)'
 	build/uitest -AppleLanguages '(ja-JP,ko)'

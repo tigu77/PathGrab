@@ -81,7 +81,7 @@ OCR starts **on** and remembers your choice. Turn it off in the Mac menu bar or 
 
 ### Copy or move
 
-Hold the key over a path, wait for the filename, then drag from that spot to a folder or attachment field. On macOS choose your activation key (Option, Command or Shift), click action (Finder, open or copy path) and drag operation (copy or move) from the menu bar. Choices persist across launches. Move requests can relocate the original. On Windows keep holding for copy. To permit moves, enable **Allow moves** in the menu and release the key after dragging starts. The destination determines the final operation. Check the filename before dropping. Use disposable files when testing.
+Hold the key over a path, wait for the filename, then drag from that spot to a folder or attachment field. Open **Activation key** in the Mac menu bar or Windows tray. Combine modifiers (for example, Option + Shift or Ctrl + Shift) and optionally add a letter, number, arrow, Space or function key. Only the exact set of modifiers matches. An extra key registers a system-wide shortcut, so avoid combinations used in other apps. If registration fails at startup, choose another shortcut from the menu. On macOS choose your click action (Finder, open or copy path) and drag operation (copy or move) from the menu bar. Choices persist across launches. Move requests can relocate the original. On Windows moves are disabled by default. If enabled, hold Ctrl to request a copy. To permit moves, enable **Allow moves** in the menu and release the key after dragging starts. The destination determines the final operation. Check the filename before dropping. Use disposable files when testing.
 
 ### Build from source
 

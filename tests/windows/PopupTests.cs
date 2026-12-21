@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using System.Drawing;
 using System.Windows.Forms;
 
@@ -76,6 +77,38 @@ static class PopupTests
         // Only run on the isolated CI desktop, never change a developer's clipboard.
         if (Environment.GetEnvironmentVariable("GITHUB_ACTIONS") != "true") throw new Exception("CI only");
         Application.EnableVisualStyles();
+        var combo = new Shortcut(Mods.Ctrl | Mods.Shift, Keys.G);
+        var basic = Shortcut.Decode(null);
+        if (basic != new Shortcut(Mods.Ctrl, Keys.None) || Shortcut.Decode(-1) != basic ||
+            Shortcut.Decode(combo.Packed) != combo || new Shortcut(0, Keys.G).Valid ||
+            !combo.Matches(combo.Modifiers, k => k == Keys.G) ||
+            combo.Matches(Mods.Ctrl, _ => true) || combo.Matches(combo.Modifiers, _ => false) ||
+            combo.Matches(combo.Modifiers | Mods.Alt, _ => true))
+            throw new Exception("Shortcut matching or persistence failed");
+        using (var binding = new ShortcutBinding())
+        using (var other = new ShortcutBinding()) {
+            var test = new Shortcut(Mods.Ctrl | Mods.Shift | Mods.Alt, Keys.F16);
+            if (!binding.Bind(test) || !other.Bind(basic) || other.Bind(test) || other.Current != basic ||
+                !binding.Bind(basic) || !other.Bind(test)) throw new Exception("Shortcut registration failed");
+        }
+        using (var editor = new ShortcutBinding())
+        using (var timer = new Timer { Interval = 200 }) {
+            timer.Tick += (_, _) => {
+                timer.Stop();
+                var dialog = Application.OpenForms.Cast<Form>().Single();
+                var layout = dialog.Controls.OfType<FlowLayoutPanel>().Single();
+                var rows = layout.Controls.OfType<FlowLayoutPanel>().ToArray();
+                var shift = rows[0].Controls.OfType<CheckBox>().Single(b => b.Text == "Shift");
+                if (!shift.Visible || !dialog.ClientRectangle.Contains(dialog.RectangleToClient(
+                    shift.RectangleToScreen(shift.ClientRectangle)))) throw new Exception("Shortcut UI clipped");
+                shift.Checked = true;
+                ((Button)dialog.AcceptButton!).PerformClick();
+            };
+            timer.Start();
+            editor.Edit(basic);
+            if (editor.Current != new Shortcut(Mods.Ctrl | Mods.Shift, Keys.None))
+                throw new Exception("Shortcut editor failed");
+        }
         Grab.CheckLanguages();
         using var popup = new Grab();
         if (!popup.OcrEnabled) throw new Exception("OCR must default to on");

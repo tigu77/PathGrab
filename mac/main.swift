@@ -19,8 +19,23 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
         panel.contentView = grab
         return panel
     }()
-    private var activation = Setting.activationFlag
-    private var held: Bool { NSEvent.modifierFlags.contains(activation) }
+    private let binding = ShortcutBinding()
+    private var editing = false
+    private let shortcutItem = NSMenuItem(title: "", action: #selector(editShortcut), keyEquivalent: "")
+    private func refreshShortcut() {
+        shortcutItem.title = UI.activation + "    " + (binding.current?.title ?? "⚠ " + Shortcut.load().title) + "…"
+    }
+    @objc private func editShortcut() {
+        editing = true
+        generation += 1
+        panel.orderOut(nil)
+        last = nil
+        lastOCR = nil
+        binding.edit()
+        refreshShortcut()
+        editing = false
+    }
+    private var held: Bool { !editing && binding.current?.held == true }
     var polling: Timer?
     var trusted: Bool?
     let permission = NSMenuItem(title: UI.access, action: #selector(settings), keyEquivalent: "")
@@ -40,6 +55,10 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
             button.setAccessibilityLabel("PathGrab")
         }
         let menu = NSMenu()
+        _ = binding.bind(Shortcut.load())
+        shortcutItem.target = self
+        menu.addItem(shortcutItem)
+        refreshShortcut()
         for setting in Setting.allCases {
             let parent = menu.addItem(withTitle: "", action: nil, keyEquivalent: "")
             let options = NSMenu(title: setting.title)
@@ -68,7 +87,7 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
         introducePermissions()
         checkAccess()
         // Flags monitors can miss the initial press after a permission change.
-        // Only inspect modifier state while idle. Never read typed characters.
+        // Only sample configured key states. Never read typed characters.
         let heartbeat = Timer.scheduledTimer(withTimeInterval: 0.18, repeats: true) { [weak self] _ in
             self?.wake()
         }
@@ -183,7 +202,6 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
               let parent = sender.parent else { return }
         UserDefaults.standard.set(sender.tag, forKey: setting.rawValue)
         refresh(parent, setting)
-        activation = Setting.activationFlag
         if polling != nil { panel.orderOut(nil) }
         last = nil
     }
