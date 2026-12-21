@@ -73,7 +73,7 @@ internal static class Updates
         item.Text = Text("Checking…", "업데이트 확인 중…");
         var v = Newer(await http.GetByteArrayAsync(Latest), current);
         if (v == null) {
-            MessageBox.Show(Text($"PathGrab {current} is up to date.", $"PathGrab {current}은 최신 버전입니다."), "PathGrab");
+            MessageBox.Show(Text($"PathGrab {current} is up to date.", $"최신 버전을 사용 중입니다. (PathGrab {current})"), "PathGrab");
             return;
         }
         string url = $"{Releases}v{v}/", name = Installer(v);

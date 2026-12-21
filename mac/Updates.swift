@@ -123,7 +123,7 @@ final class UpdateMenu: NSObject, NSMenuItemValidation {
         defer { session.finishTasksAndInvalidate() }
         let release = try await Update.metadata(Update.latest, session: session)
         guard let version = try Update.newer(release, current: current) else {
-            _ = alert(UI.text("PathGrab \(current) is up to date.", "PathGrab \(current)은 최신 버전입니다."))
+            _ = alert(UI.text("PathGrab \(current) is up to date.", "최신 버전을 사용 중입니다. (PathGrab \(current))"))
             return
         }
         let base = Update.releases + "v" + version + "/"
