@@ -58,6 +58,8 @@ sealed partial class Grab : Form
             ocr.Text = Language.Ocr;
             Microsoft.Win32.Registry.SetValue(SettingsKey, "OcrFallback", ocr.Checked ? 1 : 0);
         };
+        menu.Items.Add(new ToolStripSeparator());
+        menu.Items.Add(Updates.CreateItem());
         menu.Items.Add(Language.Text("Quit", "PathGrab 종료"), null, (_, _) => Application.Exit());
         using var tray = new NotifyIcon {
             Icon = appIcon, Text = "PathGrab", ContextMenuStrip = menu, Visible = true

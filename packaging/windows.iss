@@ -36,7 +36,14 @@ Name: "{autoprograms}\PathGrab"; Filename: "{app}\PathGrab.exe"
 [Run]
 Filename: "{app}\PathGrab.exe"; Description: "{cm:LaunchProgram,PathGrab}"; Flags: nowait postinstall skipifsilent
 
+Filename: "{app}\PathGrab.exe"; Flags: nowait; Check: IsPathGrabUpdate
+
 [Code]
+function IsPathGrabUpdate: Boolean;
+begin
+  Result := WizardSilent and (ExpandConstant('{param:PATHGRABUPDATE|0}') = '1');
+end;
+
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
 var
   Command: String;

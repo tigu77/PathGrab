@@ -46,6 +46,15 @@ jobs:
           if ((Get-ItemPropertyValue $run PathGrab) -ne ('"' + $dir + '\PathGrab.exe"')) { throw "Login registration failed" }
           $app.Kill()
           $app.WaitForExit()
+          # Simulate the handoff after a verified download and an explicit install click.
+          $result = Start-Process $setup '/SILENT /NORESTART /PATHGRABUPDATE=1' -PassThru -ErrorAction Stop
+          if (!$result.WaitForExit(90000)) { throw "Update setup timeout" }
+          if ($result.ExitCode -ne 0) { throw "Update setup failed" }
+          Start-Sleep 3
+          $running = @(Get-Process PathGrab -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq "$dir\PathGrab.exe" })
+          if ($running.Count -ne 1) { throw "Expected one restarted PathGrab" }
+          $running[0].Kill()
+          $running[0].WaitForExit()
           $remove = Start-Process "$dir\unins000.exe" '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART' -Wait -PassThru
           if ($remove.ExitCode -ne 0 -or (Test-Path "$dir\PathGrab.exe")) { throw "Uninstall failed" }
           if ((Get-Item $run).GetValueNames() -contains "PathGrab") { throw "Login entry not removed" }

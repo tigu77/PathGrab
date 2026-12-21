@@ -1,0 +1,3 @@
+c4368feb42f117560b027397d9b8261fedccf3e6ae479311a16da40a3c66ba96  PathGrab-1.0.2-Windows-x64-Setup.exe
+de564568ff4a22c02292e8306088c6de25cb7f56b6794b45882260e8290062cc  PathGrab-1.0.2-macOS-universal.pkg
+23e630c729ebdce80107109a362f2a1e62bda886c847c5150570c9a34b0fa4ec  PathGrab-1.0.2-macOS-universal.zip

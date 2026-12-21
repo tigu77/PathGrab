@@ -77,6 +77,7 @@ static class PopupTests
         // Only run on the isolated CI desktop, never change a developer's clipboard.
         if (Environment.GetEnvironmentVariable("GITHUB_ACTIONS") != "true") throw new Exception("CI only");
         Application.EnableVisualStyles();
+        UpdateTests.Check();
         var combo = new Shortcut(Mods.Ctrl | Mods.Shift, Keys.G);
         var basic = Shortcut.Decode(null);
         if (basic != new Shortcut(Mods.Ctrl, Keys.None) || Shortcut.Decode(-1) != basic ||
